@@ -122,7 +122,13 @@ class Model:
                     return
                 self.give(200, "text/event-stream", answer)
 
-        self.server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        class Server(http.server.ThreadingHTTPServer):
+            def handle_error(self, request, address):
+                # A program that is killed hangs up in the middle. That is what we wanted.
+                if not isinstance(sys.exc_info()[1], ConnectionError):
+                    super().handle_error(request, address)
+
+        self.server = Server(("127.0.0.1", 0), Handler)
         self.server.daemon_threads = True
         self.address = "http://127.0.0.1:%d" % self.server.server_address[1]
         threading.Thread(target=self.server.serve_forever, daemon=True).start()
@@ -303,7 +309,7 @@ class House:
                 pass
 
     def remembers(self, *words):
-        _, text = self.command("history", "50")
+        _, text = self.command("history", "500")
         for word in words:
             if word not in text:
                 raise Wrong("this isn't in the history any more: %s" % word)
@@ -461,10 +467,12 @@ class Smoke:
     def commands_took(self):
         return "      each command: " + ", ".join("%.2f s" % t if t is not None else "no end seen" for t in self.took)
 
-    def results(self, name, *lines):
-        """Has these commands run in one go, and gives back what the model was told about them."""
+    def results(self, name, *calls):
+        """Has these tools called in one go, and gives back what the model was told about them.
+
+        A call that is only a text is a command."""
         ask = self.word(name + "-please")
-        self.model.rule(ask, *[("run", {"command": line}) for line in lines])
+        self.model.rule(ask, *[("run", {"command": call}) if isinstance(call, str) else call for call in calls])
         begun = time.monotonic()
         self.house.awake()
         self.house.command("send", "Run this: " + ask, seconds=60)
@@ -516,6 +524,23 @@ class Smoke:
             raise Wrong("the answer took %.0f s: it waited for what the command had left running" % took)
         print("      the answer came after %.1f s, and %s" % (took, "says that something is still running"
               if "still running" in told else "says nothing about what is still running"))
+
+    def script(self):
+        # A script for the shell that calls a tool of its agent, and ends with a number of its own.
+        first, inside, last = self.word("script-first"), self.word("script-inside"), self.word("script-last")
+        if WINDOWS:
+            call = "& $env:ASSEMBLOME call run '{\\\"command\\\": \\\"echo %s\\\"}'" % inside
+        else:
+            call = "\"$ASSEMBLOME\" call run '{\"command\": \"echo %s\"}'" % inside
+        code = "echo %s\n%s\necho %s\nexit 7\n" % (first, call, last)
+        told, took = self.results("script", ("code_execution", {"language": "shell", "code": code}))
+        print("      the script took %.1f s" % took)
+        for word, what in ((first, "what the script printed"), (inside, "what the tool said that the script called"),
+                           (last, "what the script printed at its end")):
+            if word not in told:
+                raise Wrong("%s didn't come" % what)
+        if "exit code 7" not in told:
+            raise Wrong("the script ended with 7, and nobody says so")
 
     def look_closer(self, begun):
         """Is it the program that is slow, or PowerShell? The same command without the program."""
@@ -679,6 +704,7 @@ class Smoke:
             ("two commands at the same time", self.at_once),
             ("a command that prints much", self.much),
             ("a command that leaves something running", self.left_running),
+            ("a script that calls a tool", self.script),
             ("two agents write to each other", self.two_agents),
             ("the page answers on 127.0.0.1", self.page),
             ("the page gives files under /files/", self.page_files),
