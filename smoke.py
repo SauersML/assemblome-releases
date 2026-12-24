@@ -41,6 +41,8 @@ CLEANING = 5
 SLOW = 5                # a small command that takes longer is worth a closer look
 EVERY_BIT = 270         # with that closer look; the workflow stops after 300
 SHOWN = 6000            # so much of one output goes into the log
+LEFT_FOR = 60           # so long lives what a command leaves running, in seconds
+LEFT_WAIT = 40          # and the command's answer has to be there before that
 
 
 class Wrong(Exception):
@@ -163,6 +165,14 @@ class Model:
         """When a request first brought this word as something new, or None."""
         with self.lock:
             return next((r["when"] for r in self.requests if word in r["new"]), None)
+
+    def after(self, word):
+        """The request that came next after the one that first brought this word, or None."""
+        with self.lock:
+            for i, request in enumerate(self.requests):
+                if word in request["new"]:
+                    return next((r for r in self.requests[i + 1:] if word in r["all"]), None)
+        return None
 
     def asked(self, clock, seconds, what, fits):
         """Waits for a request that fits, and gives it back."""
@@ -451,6 +461,62 @@ class Smoke:
     def commands_took(self):
         return "      each command: " + ", ".join("%.2f s" % t if t is not None else "no end seen" for t in self.took)
 
+    def results(self, name, *lines):
+        """Has these commands run in one go, and gives back what the model was told about them."""
+        ask = self.word(name + "-please")
+        self.model.rule(ask, *[("run", {"command": line}) for line in lines])
+        begun = time.monotonic()
+        self.house.awake()
+        self.house.command("send", "Run this: " + ask, seconds=60)
+        told = self.model.after(ask)
+        if told is None:
+            raise Wrong("the model was never told what came of it")
+        self.notes.append(("what the model was told, after %.1f s" % (told["when"] - begun), told["new"]))
+        return told["new"], told["when"] - begun
+
+    def at_once(self):
+        # Each of the two waits for the folder that the other one makes. One after the other
+        # they could never both see it.
+        one, two = self.word("left-foot"), self.word("right-foot")
+        met = [self.word("met-left"), self.word("met-right")]
+        if WINDOWS:
+            line = ("$null = mkdir %s; $n = 0; while (!(Test-Path %s) -and $n -lt 100) "
+                    "{ Start-Sleep -Milliseconds 100; $n++ }; if (Test-Path %s) { echo %s }")
+        else:
+            line = "mkdir %s; n=0; while [ ! -d %s ] && [ $n -lt 100 ]; do sleep 0.1; n=$((n+1)); done; [ -d %s ] && echo %s"
+        told, _ = self.results("at-once", line % (one, two, two, met[0]), line % (two, one, one, met[1]))
+        for word in met:
+            if word not in told:
+                raise Wrong("the two commands didn't run at the same time")
+
+    def much(self):
+        # Far more than a pipe holds, so somebody has to read it while the command runs.
+        first, last = self.word("much-first"), self.word("much-last")
+        if WINDOWS:
+            line = "echo %s; (1..200000) -join \"`n\"; echo %s" % (first, last)
+        else:
+            line = "echo %s; seq 1 200000; echo %s" % (first, last)
+        told, _ = self.results("much", line)
+        if last not in told:
+            raise Wrong("the end of what the command printed didn't come")
+        if len(told) > 400000:
+            raise Wrong("all of it went to the model, %d letters" % len(told))
+
+    def left_running(self):
+        # What is left behind keeps the output open. The answer has to come all the same.
+        word = self.word("left-behind")
+        if WINDOWS:
+            line = "Start-Process -NoNewWindow ping -ArgumentList '-n %d 127.0.0.1'; echo %s" % (LEFT_FOR + 1, word)
+        else:
+            line = "sleep %d & echo %s" % (LEFT_FOR, word)
+        told, took = self.results("left", line)
+        if word not in told:
+            raise Wrong("what the command printed didn't come")
+        if took > LEFT_WAIT:
+            raise Wrong("the answer took %.0f s: it waited for what the command had left running" % took)
+        print("      the answer came after %.1f s, and %s" % (took, "says that something is still running"
+              if "still running" in told else "says nothing about what is still running"))
+
     def look_closer(self, begun):
         """Is it the program that is slow, or PowerShell? The same command without the program."""
         core = "Import-Module Microsoft.PowerShell.Management, Microsoft.PowerShell.Utility; "
@@ -610,6 +676,9 @@ class Smoke:
             ("a new home", self.new_home),
             ("a message and its answer", self.message),
             ("a tool call that runs a command", self.tool),
+            ("two commands at the same time", self.at_once),
+            ("a command that prints much", self.much),
+            ("a command that leaves something running", self.left_running),
             ("two agents write to each other", self.two_agents),
             ("the page answers on 127.0.0.1", self.page),
             ("the page gives files under /files/", self.page_files),
