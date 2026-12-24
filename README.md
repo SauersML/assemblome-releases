@@ -15,6 +15,17 @@ It asks for an API key for your model (Claude, OpenAI, Gemini or OpenRouter), an
 
 You need macOS 11 or newer, or Linux with glibc 2.28 or newer and OpenSSL.
 
+## Install (Windows)
+
+Windows 10 (version 1809) or newer, on an Intel or AMD processor. Paste this into PowerShell:
+
+```powershell
+curl.exe -fL -o assemblome.exe https://github.com/SauersML/assemblome-releases/releases/latest/download/assemblome-windows-x86_64.exe
+if ($?) { .\assemblome.exe }
+```
+
+If you download it with a browser instead, Windows warns that it doesn't know the publisher: "More info", then "Run anyway". Windows is new since 0.2.5, so please tell us what goes wrong.
+
 ## Good to know
 
 - The agent can do on your computer whatever you can do, and runs commands without asking first. If that worries you, give it a user account of its own.
@@ -22,4 +33,4 @@ You need macOS 11 or newer, or Linux with glibc 2.28 or newer and OpenSSL.
 - What you write goes to that company. The conversation and the key stay in `~/.assemblome`.
 - If something is wrong, type `assemblome doctor`.
 
-The [releases page](../../releases) has all files and their checksums, and `INSTALL.txt` has the longer instructions. The Windows program has never been tried.
+The [releases page](../../releases) has all files and their checksums, and `INSTALL.txt` has the longer instructions.
