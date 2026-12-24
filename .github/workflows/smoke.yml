@@ -20,6 +20,10 @@ on:
         description: An older release. It writes a home that the other one has to open
         default: v0.2.4
         required: true
+      only:
+        description: Only this system, such as windows-x86_64
+        default: all
+        required: true
 
 permissions:
   contents: read
@@ -30,13 +34,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - { system: linux-x86_64, runner: ubuntu-24.04 }
-          - { system: linux-arm64, runner: ubuntu-24.04-arm }
-          - { system: windows-x86_64, runner: windows-2025 }
-          - { system: macos-arm64, runner: macos-26 }
-          - { system: macos-x86_64, runner: macos-26-intel }
-    runs-on: ${{ matrix.runner }}
+        system: ${{ fromJSON(inputs.only == 'all' && '["linux-x86_64","linux-arm64","windows-x86_64","macos-arm64","macos-x86_64"]' || format('["{0}"]', inputs.only)) }}
+    runs-on: ${{ fromJSON('{"linux-x86_64":"ubuntu-24.04","linux-arm64":"ubuntu-24.04-arm","windows-x86_64":"windows-2025","macos-arm64":"macos-26","macos-x86_64":"macos-26-intel"}')[matrix.system] }}
     timeout-minutes: 8
     defaults:
       run:
