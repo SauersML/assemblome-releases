@@ -35,9 +35,11 @@ import urllib.parse
 
 WINDOWS = os.name == "nt"
 PRETEND_KEY = "sk-ant-pretend-" + secrets.token_hex(12)
-ALL_OF_IT = 170         # seconds for everything together
+ALL_OF_IT = 200         # seconds for everything together
 ONE_COMMAND = 20        # and for one command, unless a step says otherwise
 CLEANING = 5
+SLOW = 5                # a small command that takes longer is worth a closer look
+EVERY_BIT = 270         # with that closer look; the workflow stops after 300
 SHOWN = 6000            # so much of one output goes into the log
 
 
@@ -132,7 +134,7 @@ class Model:
         last = max((i for i, m in enumerate(messages) if m["role"] == "assistant"), default=-1)
         new = "\n".join(t for m in messages[last + 1:] for t in texts_in(m["content"]))
         with self.lock:
-            self.requests.append({"new": new, "all": json.dumps(messages, ensure_ascii=False)})
+            self.requests.append({"when": time.monotonic(), "new": new, "all": json.dumps(messages, ensure_ascii=False)})
             blocks = next((b for word, b in self.rules if word in new), ("All right.",))
             self.lock.notify_all()
         events = [("message_start", {"message": {
@@ -156,6 +158,11 @@ class Model:
         events.append(("message_stop", {}))
         return "".join("event: %s\ndata: %s\n\n" % (name, json.dumps(dict(data, type=name)))
                        for name, data in events).encode()
+
+    def when(self, word):
+        """When a request first brought this word as something new, or None."""
+        with self.lock:
+            return next((r["when"] for r in self.requests if word in r["new"]), None)
 
     def asked(self, clock, seconds, what, fits):
         """Waits for a request that fits, and gives it back."""
@@ -353,6 +360,7 @@ class Smoke:
         self.model = Model()
         self.notes = []
         self.failed = 0
+        self.took = []
         self.mark = secrets.token_hex(4)
         self.houses = []
         self.house = self.home("new home", program)
@@ -379,6 +387,8 @@ class Smoke:
         except Exception as error:      # a mistake of this script must not look like a pass
             wrong = "%s: %s" % (type(error).__name__, error)
         print("%s  %s  (%.1f s)" % ("FAIL" if wrong else "PASS", name, time.monotonic() - begun))
+        if what == self.tool:
+            print(self.commands_took())
         if wrong:
             self.failed += 1
             print("      why: " + wrong)
@@ -422,15 +432,52 @@ class Smoke:
         self.house.say("Please keep this word: " + self.word("pebble"), self.word("ripple"))
 
     def tool(self):
-        # Both lines mean the same in sh and in PowerShell. The folder shows that it was really
-        # run, the other one that what it prints comes back.
-        self.model.rule(self.word("shell"), "I'll do that.",
-                        ("run", {"command": "mkdir " + self.word("made")}),
-                        ("run", {"command": "echo " + self.word("echoed")}))
-        self.model.rule(self.word("echoed"), "It is done: " + self.word("done"))
-        self.house.say("Run two commands: " + self.word("shell"), self.word("done"), seconds=45)
+        # These lines mean the same in sh and in PowerShell. The folder shows that a command was
+        # really run, the words that what it prints comes back. One after the other, so that
+        # the time between two requests is that of one command.
+        words = [self.word(w) for w in ("shell", "echo-one", "echo-two", "echo-three")]
+        lines = ["mkdir %s; echo %s" % (self.word("made"), words[1]), "echo " + words[2], "echo " + words[3]]
+        for word, line in zip(words, lines):
+            self.model.rule(word, ("run", {"command": line}))
+        self.model.rule(words[3], "It is done: " + self.word("done"))
+        try:
+            self.house.say("Run three commands: " + words[0], self.word("done"), seconds=100)
+        finally:
+            whens = [self.model.when(word) for word in words]
+            self.took = [b - a if a and b else None for a, b in zip(whens, whens[1:])]
         if not (self.house.work / self.word("made")).is_dir():
             raise Wrong("the command that makes a folder has made none")
+
+    def commands_took(self):
+        return "      each command: " + ", ".join("%.2f s" % t if t is not None else "no end seen" for t in self.took)
+
+    def look_closer(self, begun):
+        """Is it the program that is slow, or PowerShell? The same command without the program."""
+        core = "Import-Module Microsoft.PowerShell.Management, Microsoft.PowerShell.Utility; "
+        fresh = [surroundings(self.folder / name, self.model) for name in ("fresh one", "fresh two")]
+        own = dict(os.environ)
+        print("\nA command was slow. PowerShell alone, without the program:")
+        for what, env, line in (
+                ("in the same home", self.house.env, "echo honk"),
+                ("in a new, empty home", fresh[0], "echo honk"),
+                ("in another new home, its own two modules loaded by name first", fresh[1], core + "echo honk"),
+                ("with the surroundings of whoever started this test", own, "echo honk")):
+            start = time.monotonic()
+            left = begun + EVERY_BIT - start
+            if left < 1:
+                print("      no time was left for the rest")
+                return
+            try:
+                done = subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", line],
+                                      cwd=self.house.work, env=env, timeout=min(60, left), stdin=subprocess.DEVNULL,
+                                      stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+                end = "exit code %d" % done.returncode
+            except subprocess.TimeoutExpired:
+                end = "ended by the test"
+            except OSError as error:
+                end = str(error)
+            print("      %5.1f s  %s (%s)" % (time.monotonic() - start, what, end))
+            sys.stdout.flush()
 
     def two_agents(self):
         ask, task, first, again, second = (self.word(w) for w in ("errand", "task", "first", "again", "second"))
@@ -577,6 +624,8 @@ class Smoke:
         try:
             for name, what in checks:
                 self.check(name, what)
+            if WINDOWS and any(took is None or took > SLOW for took in self.took):
+                self.look_closer(begun)
         finally:
             for house in self.houses:
                 house.close()
