@@ -1,16 +1,91 @@
+# Starts the finished programs of a release on real computers of each kind and looks whether
+# they work: see smoke.py. Only by hand:
+#
+#   gh workflow run smoke.yml -f tag=v0.2.4
+#
+# This file belongs into .github/workflows, and smoke.py beside README.md.
+#
+# Drafts: GitHub shows them only to a token that may write. With "contents: read" the step
+# "Download and check the sums" finds published releases and pre-releases, and says so when it
+# finds nothing. The token is in the environment of that step alone, never of the programs.
 name: smoke
+
 on:
   workflow_dispatch:
+    inputs:
+      tag:
+        description: The release to try, such as v0.2.5
+        required: true
+      old:
+        description: An older release. It writes a home that the other one has to open
+        default: v0.2.4
+        required: true
+      only:
+        description: Only this system, such as windows-x86_64
+        default: all
+        required: true
+
 permissions:
   contents: read
+
 jobs:
-  lab:
-    runs-on: windows-2025
-    timeout-minutes: 8
+  smoke:
+    name: ${{ matrix.system }}
+    strategy:
+      fail-fast: false
+      matrix:
+        system: ${{ fromJSON(inputs.only == 'all' && '["linux-x86_64","linux-arm64","windows-x86_64","macos-arm64","macos-x86_64"]' || format('["{0}"]', inputs.only)) }}
+    runs-on: ${{ fromJSON('{"linux-x86_64":"ubuntu-24.04","linux-arm64":"ubuntu-24.04-arm","windows-x86_64":"windows-2025","macos-arm64":"macos-26","macos-x86_64":"macos-26-intel"}')[matrix.system] }}
+    timeout-minutes: 12
+    defaults:
+      run:
+        shell: bash
     env:
+      SYSTEM: ${{ matrix.system }}
       PYTHONUTF8: '1'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - run: python scripts_lab.py
+
+      - name: Download and check the sums
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+          OLD: ${{ inputs.old }}
+        run: |
+          set -euo pipefail
+          python=$(command -v python3 || command -v python)
+          fetch() {
+            if ! gh release download "$2" --repo "$GITHUB_REPOSITORY" --dir "$1" \
+                --pattern "assemblome-$SYSTEM*" --pattern SHA256SUMS; then
+              echo "::error::No files of $2 for $SYSTEM. If it is a draft: this workflow may only read, and GitHub shows drafts to nobody who can't write."
+              exit 1
+            fi
+            "$python" - "$1" <<'EOF'
+          import hashlib, os, pathlib, sys
+          folder = pathlib.Path(sys.argv[1])
+          rows = (line.split() for line in (folder / "SHA256SUMS").read_text("utf-8").splitlines() if line.strip())
+          sums = {row[1].lstrip("*"): row[0].lower() for row in rows}
+          files = [file for file in folder.iterdir() if file.name != "SHA256SUMS"]
+          if len(files) != 1:
+              sys.exit("there should be one program for this system, and there are %d" % len(files))
+          file = files[0]
+          if sums.get(file.name) != hashlib.sha256(file.read_bytes()).hexdigest():
+              sys.exit("%s isn't what SHA256SUMS says" % file.name)
+          print("%s: the sum is right" % file.name)
+          name = folder / ("program.exe" if os.name == "nt" else "program")
+          file.rename(name)
+          name.chmod(0o755)
+          EOF
+          }
+          fetch new "$TAG"
+          fetch old "$OLD"
+
+      - name: Try it
+        timeout-minutes: 9
+        run: |
+          python=$(command -v python3 || command -v python)
+          end=
+          case $SYSTEM in windows*) end=.exe;; esac
+          "$python" script_lab.py "new/program$end"
