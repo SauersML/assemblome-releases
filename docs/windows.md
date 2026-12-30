@@ -6,7 +6,7 @@ You need Windows 10, version 1809 or newer, or Windows 11, on an Intel or AMD pr
 
 Windows is new here since 0.2.5 and has been used far less than Mac and Linux. If something goes wrong, please [tell us](../../../issues), but never with a key in it.
 
-**In 0.3.5 the first start on Windows doesn't ask for your key.** It says "it needs a terminal for that" and ends. We have found it and are mending it in the next version. If you can wait, wait for 0.3.6.
+**In 0.3.5 the first start on Windows doesn't ask for your key.** It says "it needs a terminal for that" and ends. We have found it and are mending it in the next version. Until then [one more line](#the-key-in-035) asks for it.
 
 ## Start it
 
@@ -26,7 +26,34 @@ The first line downloads the program into the folder you are in, which in a new 
 
 **There is no *Run anyway*?** On a computer of a company, a rule may forbid it: ask whoever looks after it. On some newer Windows 11, Smart App Control lets no unsigned program through and has no exception for a single one. assemblome doesn't run there for now. We don't advise you to turn that protection off for one program.
 
+## The key in 0.3.5
+
+Only 0.3.5 needs this. After the two lines from above you read "it needs a terminal for that", and PowerShell waits for your next line. [Keys and money](keys-and-money.md) says where you get a key for Claude. Make one and copy it. Then, in the same folder:
+
+1. Paste this line and press Enter:
+
+   ```powershell
+   cmd /c ".\assemblome.exe auth set anthropic 2> err.txt"
+   ```
+
+2. It says "The key for anthropic" and "Nothing you type is shown". Paste your key with **one** right click. You see only how many characters have arrived. Press Enter.
+3. It says that the key is in the file `provider-keys` now. Start your agent:
+
+   ```powershell
+   .\assemblome.exe
+   ```
+
+4. Your agent says hello. Set the limit for a day yourself, here 20 dollars, because we haven't seen yet that 0.3.5 does it on Windows:
+
+   ```
+   /settings set dollarsPerDay 20
+   ```
+
+The key isn't tried out before the start. If your agent then says that the key is wrong, type `/auth set anthropic` there and paste it again. The file `err.txt` is empty, and you can delete it.
+
 ## The first answer
+
+In 0.3.5, follow [the steps for the key](#the-key-in-035) instead.
 
 1. The window says who will live here and where, and asks for a key for a model. [Keys and money](keys-and-money.md) says which one to take and what it costs.
 2. Press Enter, and the page for the key opens in your browser. Make a key there and copy it.
