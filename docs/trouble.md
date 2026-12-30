@@ -81,7 +81,7 @@ Then write your message again. 0.3.7 will mend it.
 
 ## It wakes itself again and again
 
-In 0.3.6 this can happen when a rule for waking watches files that assemblome itself writes in the agent's data folder: the folder `folders` or the file `logs/calls.log`. Each request changes them, and that wakes the agent again, about once a second, also when nobody is there. Each time costs money. It ends at the [limit for a day](keys-and-money.md#the-limit-for-a-day), and after midnight a new day begins.
+In 0.3.6 this can happen when a rule for waking watches files that assemblome itself writes in the agent's data folder: the folders `folders` and `logs`, or the file `logs/calls.log`. Each request changes them, and that wakes the agent again, about once a second, also when nobody is there. Each time costs money. It ends at the [limit for a day](keys-and-money.md#the-limit-for-a-day), and after midnight a new day begins.
 
 Such a rule is only there if you or your agent has made it, or if it came with a recipe. This shows all rules:
 
@@ -95,7 +95,7 @@ Take it out with its name, here `mirror`:
 /rule remove mirror
 ```
 
-On a Mac, assemblome refuses a rule for `folders`, unless its `path` is a link or has other capitals. On Windows it never refuses it. A folder of your own beside the data folder isn't affected. 0.3.7 will mend it.
+On a Mac and on Linux, assemblome refuses a rule for `folders`, unless its `path` is a link or, on a Mac, has other capitals. On Windows it never refuses it. A folder of your own beside the data folder isn't affected. 0.3.7 will mend it.
 
 ## After an update it is still the old version
 
