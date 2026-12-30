@@ -73,6 +73,10 @@ Do this after the first conversation. The agent then starts when you log in, and
 
 `.\assemblome.exe service status` says how it is, and `.\assemblome.exe service remove` takes that back. The conversations stay.
 
+## Update and remove
+
+[A page of its own](update-and-leave.md) has the lines for both.
+
 ## If something is wrong
 
 ```powershell

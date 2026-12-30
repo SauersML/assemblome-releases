@@ -4,14 +4,14 @@
 
 assemblome doesn't look for newer versions by itself. The [releases page](../../../releases) shows the newest one and what is new in it. Every conversation stays.
 
-**On a Mac or Linux:** end your agent with `/quit`. Then paste this:
+**On a Mac or Linux:** end your agent with `/quit`. If it runs from the downloaded file and is still open, it goes on, but the lines below fail: with "killed" on a Mac, with "Text file busy" on Linux. After `/quit` the same lines work.
 
 ```sh
 f=assemblome-$(uname -s | sed 's/Darwin/macos/;s/Linux/linux/')-$(uname -m | sed 's/aarch64/arm64/')
 curl -fL -o "$f" "https://github.com/SauersML/assemblome-releases/releases/latest/download/$f" && chmod +x "$f" && "./$f" install
 ```
 
-These are the install lines with the word `install` at the end. **Without that word the new version runs only once,** and `assemblome` starts the old one again. This shows which one you have:
+These are the install lines with the word `install` at the end. **Without that word the new version runs only once,** and `assemblome` starts the old one again. Now type `assemblome`. This shows which one you have:
 
 ```sh
 assemblome --version
@@ -80,6 +80,8 @@ ls -d ~/.assemblome*
    rm -rf ~/.local/share/assemblome ~/.local/state/assemblome
    ```
 
+   If you had made a service of it, it has also asked that your services run while you are logged out. If nothing else of yours needs that: `loginctl disable-linger`
+
    On Windows, in PowerShell. Then delete `assemblome.exe` as well:
 
    ```powershell
@@ -88,4 +90,4 @@ ls -d ~/.assemblome*
 
 3. **Switch the key off** where you got it, if nothing else uses it.
 
-The file that you downloaded can go, too. What your agent has written into other folders stays.
+The file that you downloaded can go, too. If you delete only `~/.assemblome` and leave the last line out, the next start believes that somebody still lives here and only their folder is missing. What your agent has written into other folders stays.
