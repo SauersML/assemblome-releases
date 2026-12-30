@@ -100,6 +100,7 @@ class Model:
         self.rules = []
         self.requests = []
         self.strange = []
+        self.refused = set()    # keys that it answers as a provider does when a key is wrong
         model = self
 
         class Handler(http.server.BaseHTTPRequestHandler):
@@ -124,6 +125,8 @@ class Model:
                 try:
                     if self.path.split("?")[0] != "/v1/messages":
                         raise ValueError("asked for " + self.path)
+                    if self.headers.get("x-api-key") in model.refused:
+                        raise Refusal(401, "authentication_error", "invalid x-api-key")
                     if self.headers.get("x-api-key") != PRETEND_KEY:
                         raise ValueError("the key wasn't the one that the program was given")
                     answer = model.answer(json.loads(body))

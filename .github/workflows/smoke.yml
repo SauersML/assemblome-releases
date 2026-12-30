@@ -1,9 +1,9 @@
 # Starts the finished programs of a release on real computers of each kind and looks whether
-# they work: see smoke.py. Only by hand:
+# they work: see smoke.py, and smoke_screen.py for the screen on Windows. Only by hand:
 #
 #   gh workflow run smoke.yml -f tag=v0.2.4
 #
-# This file belongs into .github/workflows, and smoke.py beside README.md.
+# This file belongs into .github/workflows, and the two others beside README.md.
 #
 # Drafts: GitHub shows them only to a token that may write. With "contents: read" the step
 # "Download and check the sums" finds published releases and pre-releases, and says so when it
@@ -89,3 +89,33 @@ jobs:
           end=
           case $SYSTEM in windows*) end=.exe;; esac
           "$python" smoke.py "new/program$end" --old "old/program$end"
+
+  screen:
+    name: windows-x86_64, the screen
+    if: inputs.only == 'all' || inputs.only == 'windows-x86_64'
+    runs-on: windows-2025
+    timeout-minutes: 12
+    defaults:
+      run:
+        shell: bash
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Download and check the sum
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          file=assemblome-windows-x86_64.exe
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir new --pattern "$file" --pattern SHA256SUMS
+          cd new
+          grep -E "[ *]$file\$" SHA256SUMS | sha256sum --check --strict -
+
+      - name: From the first start to the first answer
+        timeout-minutes: 9
+        run: python smoke_screen.py new/assemblome-windows-x86_64.exe
