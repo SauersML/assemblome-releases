@@ -24,6 +24,7 @@ One of these is enough. The program sees by itself whose it is.
 As a rough guide: with Claude Opus 5.5, a day with 30 messages in four sittings comes to about 5 dollars at first and about 15 after a week. We calculated that, it isn't from a real bill. While nobody writes and nothing is due, such as a reminder, it costs nothing.
 
 - `/usage` shows what it was so far, and for how much of it the price isn't known.
+- A new agent begins with Claude Opus 5.5 if you have a key from Anthropic. For Claude Opus 5.6, type `/model claude-opus-5-6`. It costs the same.
 - `/model` shows other models with their prices, and `/model claude-sonnet-5-5`, for example, changes to one. Nothing is forgotten. The first answer after that costs more, because the new model reads everything anew.
 
 What the company's own page says is what counts.
@@ -42,10 +43,10 @@ When it is reached, whoever is at work finishes the step they are in. Then they 
 
 - The last step can cost more than was left.
 - If you write to your agent on such a day, it still answers. Each message pays for at most 5 requests to the model, and at most 20 messages a day do.
-- It counts only prices that assemblome knows. **A model that it doesn't know yet, such as Claude Opus 5.6 in 0.3.5, counts as nothing, and the limit doesn't stop it.** The next version mends that. `/usage` tells you.
+- A model whose price assemblome doesn't know yet counts as the dearest one of the same company, or of all companies if it doesn't know the company either. So with a new, cheap model the limit comes much too early: a day that really costs 1 dollar may count as 20. If that happens, look at the company's own page for what you have really spent, and set a higher number, as above. Go back to a lower one when you change to a model whose price is known.
 - It is for one home. An agent with a home of its own, such as heron, has a key and a limit of its own.
 - Your agent can change it, like any other setting.
-- If you began without a key and add one later, there is no limit until you set one.
+- If you began without a key, for example with a model on your own computer, and add one later, there is no limit until you set one: `/settings set dollarsPerDay 20`.
 
 **So set a limit at the company, too,** where you got the key. If you buy credit in advance, buy little, and leave automatic refilling off.
 
@@ -53,7 +54,9 @@ When it is reached, whoever is at work finishes the step they are in. Then they 
 
 In the file `provider-keys` in `~/.assemblome`, on Windows in `%USERPROFILE%\.assemblome`. Only your account on the computer can read it. That includes your agent, which can do what you can do.
 
-If there is a key in your environment already, such as `ANTHROPIC_API_KEY`, or in a file `.env` in the folder where you start assemblome, it is used without a question.
+If there is a key in your environment already, such as `ANTHROPIC_API_KEY`, or in a file `.env` in the folder where you start assemblome, a new agent asks you first. You read which key it is, that its owner pays, what a day may cost, and that the agent runs commands without asking. Enter says yes. Esc says no: nothing is sent, and you read which command begins again.
+
+You are asked only at a terminal, and only until the first message. A service, or a start with `--headless` or `--new`, uses such a key without a question.
 
 ```
 /auth                   which keys are there, without showing them
@@ -74,9 +77,9 @@ Your agent thinks with Claude and shall think with OpenAI from now on. First the
 /quit
 ```
 
-## Never do this with a key
+## Take care of the key
 
-- **Never type or paste it as a message to your agent.** It then goes to the model's company and stays in the conversation. assemblome holds back some keys that it recognizes, but don't count on that.
+- **Better not type or paste it as a message to your agent,** because it goes to the model's company and stays in the conversation.
 - **Never put it into an issue, a picture of your screen, a chat or a public repository.**
 - **Never give it to somebody who asks for it,** also not to somebody who says they are from assemblome.
 

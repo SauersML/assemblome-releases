@@ -11,7 +11,7 @@ f=assemblome-$(uname -s | sed 's/Darwin/macos/;s/Linux/linux/')-$(uname -m | sed
 curl -fL -o "$f" "https://github.com/SauersML/assemblome-releases/releases/latest/download/$f" && chmod +x "$f" && "./$f" install
 ```
 
-These are the install lines with the word `install` at the end. **Without that word the new version runs only once,** and `assemblome` starts the old one again. Now type `assemblome`. This shows which one you have:
+These are the install lines with the word `install` at the end. It puts the new version in the place of the old one. Now type `assemblome`. This shows which one you have:
 
 ```sh
 assemblome --version

@@ -18,7 +18,7 @@ On a server, read [the part on servers](#on-a-server) first. If there is no `cur
 1. You read who will live here and where, and it asks for a key for a model. [Keys and money](keys-and-money.md) says which one to take and what it costs.
 2. On a desktop, Enter opens the page for the key. Over ssh no browser can open: open the address on your own computer instead.
 3. Make a key there, copy it, paste it into the terminal and press Enter. You see only how many characters have arrived, never the key. It is tried with one very short request.
-4. It asks whether you want to type `assemblome` in any folder. Enter says yes.
+4. It asks whether you want to type `assemblome` in any folder. Enter says yes. If your shell doesn't look in the right folder yet, it shows the line that helps, and with zsh or bash it offers to add it for you. After a yes to that, open a new terminal.
 5. Your agent may speak first. When you read "Say something, or /help", write something and press Enter.
 
 `/quit` ends it, and `assemblome` brings your agent back. What was said stays.

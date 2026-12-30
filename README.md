@@ -15,13 +15,11 @@ f=assemblome-$(uname -s | sed 's/Darwin/macos/;s/Linux/linux/')-$(uname -m | sed
 curl -fL -o "$f" "https://github.com/SauersML/assemblome-releases/releases/latest/download/$f" && chmod +x "$f" && "./$f"
 ```
 
-It asks for an API key for your model (Claude, OpenAI, Gemini or OpenRouter), and offers to let you type `assemblome` in any folder. Say yes to that. After that, `assemblome` brings your agent back, `/help` shows what there is, and `/quit` ends it. If you read "command not found" then, your terminal doesn't look in the right folder yet: [one line helps](docs/trouble.md#command-not-found).
+It asks for an API key for your model (Claude, OpenAI, Gemini or OpenRouter), and offers to let you type `assemblome` in any folder. Say yes to that. After that, `assemblome` brings your agent back, `/help` shows what there is, and `/quit` ends it. If your terminal doesn't look in the right folder for that yet, it offers to add the one line that helps. Say yes to that, too, and open a new terminal.
 
 You need macOS 11 or newer, or Linux with glibc 2.28 or newer and OpenSSL.
 
 ## Install (Windows)
-
-**In 0.3.5 the first start on Windows doesn't ask for your key.** It says "it needs a terminal for that" and ends. We have found it and are mending it in the next version. Until then [one more line](docs/windows.md#the-key-in-035) asks for it.
 
 Windows 10 (version 1809) or newer, on an Intel or AMD processor. Paste this into PowerShell:
 
@@ -87,7 +85,7 @@ If you download it with a browser instead, Windows warns that it doesn't know th
 
 ## Update
 
-First quit the agent with `/quit`. If it runs from the downloaded file and is still open, it goes on, but these lines fail: with "killed" on a Mac, with "Text file busy" on Linux. On a Mac or on Linux, paste this. The word `install` in the last line matters: without it, `assemblome` goes on starting the old version.
+First quit the agent with `/quit`. If it runs from the downloaded file and is still open, it goes on, but these lines fail: with "killed" on a Mac, with "Text file busy" on Linux. On a Mac or on Linux, paste this. The word `install` in the last line puts the new version in the place of the old one.
 
 ```sh
 f=assemblome-$(uname -s | sed 's/Darwin/macos/;s/Linux/linux/')-$(uname -m | sed 's/aarch64/arm64/')
@@ -101,10 +99,10 @@ On Windows, quit first, too. Then paste the two install lines again in the folde
 ## Good to know
 
 - The agent can do on your computer whatever you can do, and runs commands without asking first. If that worries you, give it a user account of its own.
-- You pay the model's company for what you use. A new home stops at 20 dollars a day. `/usage` shows the cost so far. **In 0.3.5 the limit doesn't stop a model whose price assemblome doesn't know yet, such as Claude Opus 5.6.** The next version mends that. Once the limit is reached, each message that you still write may cost up to 5 more requests. So set a limit at the company, too.
-- If there is a key in your environment already, such as `ANTHROPIC_API_KEY`, it is used without a question.
+- You pay the model's company for what you use. A new home stops at 20 dollars a day. `/usage` shows the cost so far. A model whose price assemblome doesn't know yet counts as a dear one, so with a new, cheap model the limit comes [too early](docs/keys-and-money.md#the-limit-for-a-day). Once the limit is reached, each message that you still write may cost up to 5 more requests. So set a limit at the company, too.
+- If there is a key in your environment already, such as `ANTHROPIC_API_KEY`, a new agent asks you before it uses that.
 - Give a key only where the program asks for one. What you type as a message goes to the model's company and stays in the conversation.
-- To [update](#update), don't leave out the word `install`. Every conversation stays.
+- When you [update](#update), every conversation stays.
 - What you write goes to that company. The conversation and the key stay in `~/.assemblome`.
 - "Command not found"? On a Mac or Linux, [this line helps](docs/trouble.md#command-not-found). On Windows, type `.\assemblome.exe` in the folder where the file is, or [set it up for every folder](docs/windows.md#the-next-time).
 - If something is wrong, type `assemblome doctor`. Then [tell us](../../issues/new/choose), but never with a key in it.
