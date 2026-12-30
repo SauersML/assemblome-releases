@@ -41,8 +41,8 @@ When it is reached, whoever is at work finishes the step they are in. Then they 
 **It is a help, not a guarantee:**
 
 - The last step can cost more than was left.
-- If you write to your agent on such a day, it still answers. Each message pays for at most 5 requests to the model, and at most 20 messages a day do.
-- It counts only prices that assemblome knows. **A model that it doesn't know yet, such as Claude Opus 5.6 in 0.3.5, counts as nothing, and the limit doesn't stop it.** The next version mends that. `/usage` tells you.
+- If you write to your agent on such a day, it still answers. Each message that you still write may cost up to 5 more requests to the model, and at most 20 messages a day do that.
+- **In 0.3.5 it doesn't stop a model whose price assemblome doesn't know, such as Claude Opus 5.6.** It then counts nothing, however much you spend. `/usage` tells you when a price isn't known. The next version mends that.
 - It is for one home. An agent with a home of its own, such as heron, has a key and a limit of its own.
 - Your agent can change it, like any other setting.
 - If you began without a key and add one later, there is no limit until you set one.
