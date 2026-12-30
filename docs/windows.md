@@ -88,6 +88,7 @@ On the other pages, `assemblome` stands for whatever you type: `.\assemblome.exe
 - **The agent's commands run in Windows PowerShell,** with your rights and without asking first. If that worries you, give it a Windows account of its own.
 - **Use Windows Terminal or PowerShell,** not the window of Git Bash. assemblome can't ask you anything there.
 - **Where it is:** conversations and keys are in `%USERPROFILE%\.assemblome`. You can move the program without losing any of it.
+- **One window at a time.** If your agent is open in one window and you start assemblome in a second one, the second says that it is awake already, and ends at once. Your agent stays in the first window, and nothing is lost.
 - **A file `.env`** in the folder where you start assemblome is read, too. Keep that in mind if you start it among your downloads.
 
 ## Awake without a window
