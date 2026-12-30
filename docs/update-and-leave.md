@@ -80,6 +80,8 @@ ls -d ~/.assemblome*
    rm -rf ~/.local/share/assemblome ~/.local/state/assemblome
    ```
 
+   If you had made a service of it, it has also asked that your services run while you are logged out. If nothing else of yours needs that: `loginctl disable-linger`
+
    On Windows, in PowerShell. Then delete `assemblome.exe` as well:
 
    ```powershell
