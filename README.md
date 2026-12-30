@@ -81,13 +81,26 @@ If you download it with a browser instead, Windows warns that it doesn't know th
   <img src="img/moving-light.svg" width="100%" alt="On the left a conversation in Claude Code about a program that waters a balcony. Below it the command assemblome import session.jsonl --as pickle, and the answer: pickle remembers all of it now. On the right the same conversation in assemblome, where it goes on: The tomatoes look thirsty. Then we water twice.">
 </picture>
 
+## Update
+
+First quit the agent with `/quit`. On a Mac or on Linux, paste this. The word `install` in the last line matters: without it, `assemblome` goes on starting the old version.
+
+```sh
+f=assemblome-$(uname -s | sed 's/Darwin/macos/;s/Linux/linux/')-$(uname -m | sed 's/aarch64/arm64/')
+curl -fL -o "$f" "https://github.com/SauersML/assemblome-releases/releases/latest/download/$f" && chmod +x "$f" && "./$f" install
+```
+
+Then type `assemblome`. `assemblome --version` says which version you have. If your agent runs as a service, `assemblome update install` shows the line to type instead.
+
+On Windows, paste the two install lines again in the folder where `assemblome.exe` is.
+
 ## Good to know
 
 - The agent can do on your computer whatever you can do, and runs commands without asking first. If that worries you, give it a user account of its own.
 - You pay the model's company for what you use. A new home stops at 20 dollars a day. `/usage` shows the cost so far. The limit may not stop a model whose price assemblome doesn't know yet, so set a limit at the company, too.
 - If there is a key in your environment already, such as `ANTHROPIC_API_KEY`, it is used without a question.
 - Give a key only where the program asks for one. What you type as a message goes to the model's company and stays in the conversation.
-- To update, quit the agent and paste the install lines again. Every conversation stays.
+- To update, see [below](#update). Every conversation stays.
 - What you write goes to that company. The conversation and the key stay in `~/.assemblome`.
 - "Command not found"? Open a new terminal. If it is still not found, start the downloaded file again: `/quit` there shows the line that works.
 - If something is wrong, type `assemblome doctor`. Then [tell us](../../issues), but never with a key in it.
