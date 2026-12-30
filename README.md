@@ -87,7 +87,7 @@ If you download it with a browser instead, Windows warns that it doesn't know th
 - You pay the model's company for what you use. A new home stops at 20 dollars a day. `/usage` shows the cost so far. The limit may not stop a model whose price assemblome doesn't know yet, so set a limit at the company, too.
 - If there is a key in your environment already, such as `ANTHROPIC_API_KEY`, it is used without a question.
 - Give a key only where the program asks for one. What you type as a message goes to the model's company and stays in the conversation.
-- To update, quit the agent and paste the install lines again. Every conversation stays.
+- To update on a Mac or Linux, quit the agent, paste the install lines again and `/quit`. Then type `"./$f" install` in the same window: without that, `assemblome` stays the old version. On Windows, quit and paste the install lines again. Every conversation stays, and `--version` shows which one you have.
 - What you write goes to that company. The conversation and the key stay in `~/.assemblome`.
 - "Command not found"? Open a new terminal. If it is still not found, start the downloaded file again: `/quit` there shows the line that works.
 - If something is wrong, type `assemblome doctor`. Then [tell us](../../issues), but never with a key in it.
