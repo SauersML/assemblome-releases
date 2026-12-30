@@ -99,7 +99,7 @@ On Windows, paste the two install lines again in the folder where `assemblome.ex
 ## Good to know
 
 - The agent can do on your computer whatever you can do, and runs commands without asking first. If that worries you, give it a user account of its own.
-- You pay the model's company for what you use. A new home stops at 20 dollars a day. `/usage` shows the cost so far. The limit may not stop a model whose price assemblome doesn't know yet, so set a limit at the company, too.
+- You pay the model's company for what you use. A new home stops at 20 dollars a day. `/usage` shows the cost so far. **In 0.3.5 the limit doesn't stop a model whose price assemblome doesn't know yet, such as Claude Opus 5.6.** The next version mends that. Once the limit is reached, each message that you still write may cost up to 5 more requests. So set a limit at the company, too.
 - If there is a key in your environment already, such as `ANTHROPIC_API_KEY`, it is used without a question.
 - Give a key only where the program asks for one. What you type as a message goes to the model's company and stays in the conversation.
 - To update, see [below](#update). Every conversation stays.
