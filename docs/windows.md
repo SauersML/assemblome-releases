@@ -6,6 +6,8 @@ You need Windows 10, version 1809 or newer, or Windows 11, on an Intel or AMD pr
 
 Windows is new here since 0.2.5 and has been used far less than Mac and Linux. If something goes wrong, please [tell us](../../../issues), but never with a key in it.
 
+**In 0.3.5 the first start on Windows doesn't ask for your key.** It says "it needs a terminal for that" and ends. We have found it and are mending it in the next version. If you can wait, wait for 0.3.6.
+
 ## Start it
 
 Open the start menu, type `powershell`, and open **Windows PowerShell**. Paste these two lines with a right click, and press Enter:

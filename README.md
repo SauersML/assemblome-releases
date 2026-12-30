@@ -21,6 +21,8 @@ You need macOS 11 or newer, or Linux with glibc 2.28 or newer and OpenSSL.
 
 ## Install (Windows)
 
+**In 0.3.5 the first start on Windows doesn't ask for your key.** It says "it needs a terminal for that" and ends. We have found it and are mending it in the next version. If you can wait, wait for 0.3.6.
+
 Windows 10 (version 1809) or newer, on an Intel or AMD processor. Paste this into PowerShell:
 
 ```powershell
