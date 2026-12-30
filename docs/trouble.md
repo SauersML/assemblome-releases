@@ -25,7 +25,7 @@ On Windows it is `.\assemblome.exe doctor`, in the folder where the program is.
 
 ## Command not found
 
-Open a new terminal first. If that doesn't help, the program is still here, on a Mac and on Linux:
+Open a new terminal first. If that doesn't help, look for the program here, on a Mac or on Linux:
 
 ```sh
 ~/.assemblome/program/assemblome
@@ -35,15 +35,12 @@ To have it found in every new terminal, type the line for your shell **once**, t
 
 ```sh
 echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc     # zsh, as on a Mac
-echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.bashrc    # bash, as on most Linux
+echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.bashrc    # bash on Linux
+echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.bash_profile    # bash on a Mac
 fish_add_path ~/.local/bin                                  # fish
 ```
 
-If you said no to the question at the first start, there is nothing to be found yet. This makes up for it:
-
-```sh
-~/.assemblome/program/assemblome install
-```
+If `~/.assemblome/program/assemblome` isn't there either, nothing has been put in place yet. That is so when you said no to the question at the first start, or when it didn't come because a key was there already, in the environment or in a file `.env`. Then paste [the lines for an update](update-and-leave.md#update): the word `install` at their end makes up for it.
 
 ## A Mac doesn't open the file
 
