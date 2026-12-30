@@ -62,6 +62,7 @@ The [install lines](../README.md#install-mac-or-linux) avoid this.
 | Too many requests, or the server is busy | Wait. assemblome tries again by itself, and says when |
 | It waits for midnight | The [limit for a day](keys-and-money.md#the-limit-for-a-day) is reached |
 | No answer any more, and `/settings` does nothing | See [below](#no-answer-any-more) |
+| It writes again and again about its own files, and nobody has asked it to | See [below](#it-wakes-itself-again-and-again) |
 | It can't reach the company | Is the internet there? In a company there may be a proxy: assemblome uses `HTTPS_PROXY`, and on Windows also the settings of the system |
 | It forgets what you just said, with a model on your own computer | Its [context length](keys-and-money.md#a-model-on-your-own-computer) is too small |
 
@@ -77,6 +78,24 @@ In 0.3.6 this can happen in line mode, which writes plain lines and draws no scr
 ```
 
 Then write your message again. 0.3.7 will mend it.
+
+## It wakes itself again and again
+
+In 0.3.6 this can happen when a rule for waking watches files that assemblome itself writes in the agent's data folder: the folder `folders` or the file `logs/calls.log`. Each request changes them, and that wakes the agent again, about once a second, also when nobody is there. Each time costs money. It ends at the [limit for a day](keys-and-money.md#the-limit-for-a-day), and after midnight a new day begins.
+
+Such a rule is only there if you or your agent has made it, or if it came with a recipe. This shows all rules:
+
+```text
+/rule list
+```
+
+Take it out with its name, here `mirror`:
+
+```text
+/rule remove mirror
+```
+
+On a Mac, assemblome refuses a rule for `folders`, unless its `path` is a link or has other capitals. On Windows it never refuses it. A folder of your own beside the data folder isn't affected. 0.3.7 will mend it.
 
 ## After an update it is still the old version
 
