@@ -43,13 +43,13 @@ Only 0.3.5 needs this. After the two lines from above you read "it needs a termi
    .\assemblome.exe
    ```
 
-4. Your agent says hello. Set the limit for a day yourself, here 20 dollars, because we haven't seen yet that 0.3.5 does it on Windows:
+4. Your agent says hello. Now type `/usage`. It should say that the whole house has spent so much "of the $20.00 it may". That is your limit for a day. If it says that there is no limit, set one:
 
    ```
    /settings set dollarsPerDay 20
    ```
 
-The key isn't tried out before the start. If your agent then says that the key is wrong, type `/auth set anthropic` there and paste it again. The file `err.txt` is empty, and you can delete it.
+A wrong key is only noticed at this first start, because nothing tries it out before. Then type `/auth set anthropic` there and paste it again. The file `err.txt` is empty, and you can delete it.
 
 ## The first answer
 
