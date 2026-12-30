@@ -17,7 +17,7 @@ These are the install lines with the word `install` at the end. **Without that w
 assemblome --version
 ```
 
-**On Windows:** end your agent with `/quit`, go to the folder where `assemblome.exe` is, and download the new one over it:
+**On Windows:** end your agent with `/quit`, go to the folder where `assemblome.exe` is, and download the new one over it. While it still runs, that fails with "Permission denied", and nothing is changed.
 
 ```powershell
 curl.exe -fL -o assemblome.exe https://github.com/SauersML/assemblome-releases/releases/latest/download/assemblome-windows-x86_64.exe

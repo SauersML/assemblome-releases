@@ -19,6 +19,7 @@ On Windows it is `.\assemblome.exe doctor`, in the folder where the program is.
 | "A safe connection needs OpenSSL" (Linux) | `sudo apt install openssl ca-certificates`, or `sudo dnf install openssl ca-certificates`. More: [Linux](linux.md#if-it-doesnt-start) |
 | "not found", although the file is there (Linux) | Alpine and others with musl: it doesn't run there |
 | "it needs a terminal for that" (Windows, 0.3.5) | A fault in 0.3.5: the first start doesn't ask for the key there. If you can wait, wait for 0.3.6 |
+| "Failed to open the file assemblome.exe: Permission denied" (Windows), when you paste the install lines | It still runs. `/quit` there, then paste them again |
 | "killed" (Mac) or "Text file busy" (Linux), when you paste the install lines | It still runs from that file. `/quit` there, then paste them again |
 | Somebody already lives here, or is awake | It runs in another window or as a service. `assemblome quit` ends it |
 

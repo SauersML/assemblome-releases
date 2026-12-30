@@ -96,7 +96,7 @@ curl -fL -o "$f" "https://github.com/SauersML/assemblome-releases/releases/lates
 
 Then type `assemblome`. `assemblome --version` says which version you have. If your agent runs as a service, `assemblome update install` shows the line to type instead.
 
-On Windows, paste the two install lines again in the folder where `assemblome.exe` is.
+On Windows, quit first, too. Then paste the two install lines again in the folder where `assemblome.exe` is.
 
 ## Good to know
 
