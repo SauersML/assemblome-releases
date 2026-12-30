@@ -17,6 +17,12 @@ These are the install lines with the word `install` at the end. It puts the new 
 assemblome --version
 ```
 
+If you want the version before back, this brings it, from 0.3.6 on. End your agent first, and afterwards start it with `assemblome`. What was said stays.
+
+```sh
+assemblome update back
+```
+
 **On Windows:** end your agent with `/quit`, go to the folder where `assemblome.exe` is, and download the new one over it. While it still runs, that fails with "Permission denied", and nothing is changed.
 
 ```powershell
