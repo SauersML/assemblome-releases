@@ -1,0 +1,43 @@
+name: Something is wrong
+description: It doesn't start, doesn't answer, or does something you didn't expect
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Never paste a key here.** Everybody can read this page. If a key was in it once, delete that key where you got it and make a new one.
+        Many things are in [When something is wrong](https://github.com/SauersML/assemblome-releases/blob/main/docs/trouble.md) already.
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened?
+      description: What did you do, what did you see, and what had you expected? The words on the screen help most.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: "What `assemblome --version` says. On Windows: `.\\assemblome.exe --version`"
+      placeholder: assemblome 0.3.5, macOS on arm64
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: Your system
+      placeholder: Windows 11, macOS 15, Ubuntu 24.04
+    validations:
+      required: true
+  - type: textarea
+    id: doctor
+    attributes:
+      label: What does the doctor say?
+      description: "What `assemblome doctor` prints. Read it over first: it never shows a key, but it names folders, and your name may be in them. If the program doesn't start at all, leave this empty."
+      render: text
+  - type: checkboxes
+    id: nokey
+    attributes:
+      label: Before you send it
+      options:
+        - label: There is no key in it, and nothing private.
+          required: true

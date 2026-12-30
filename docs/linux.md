@@ -15,7 +15,7 @@ curl -fL -o "$f" "https://github.com/SauersML/assemblome-releases/releases/lates
 
 On a server, read [the next part](#on-a-server) first.
 
-1. You read who will live here and where, and it asks for a key for a model. A key for Claude, OpenAI, Gemini or OpenRouter will do. Whoever owns it pays for what is used.
+1. You read who will live here and where, and it asks for a key for a model. [Keys and money](keys-and-money.md) says which one to take and what it costs.
 2. On a desktop, Enter opens the page for the key. Over ssh no browser can open: open the address on your own computer instead.
 3. Make a key there, copy it, paste it into the terminal and press Enter. You see only how many characters have arrived, never the key. It is tried with one very short request.
 4. It asks whether you want to type `assemblome` in any folder. Enter says yes.
@@ -121,7 +121,7 @@ In the window that this opens, while the agent is awake:
 assemblome page
 ```
 
-It shows an address that is good once. Open it in your browser, and leave the ssh window open. If the address has another number than 7340, begin again with that number in both places. Nothing has to be opened in the firewall.
+It shows an address that is good once. Open it in your browser, and leave the ssh window open. If the address has another number than 7340, begin again with that number in both places. Nothing has to be opened in the firewall. For your phone there is [a page of its own](phone.md).
 
 ## If something is wrong
 
@@ -129,4 +129,4 @@ It shows an address that is good once. Open it in your browser, and leave the ss
 assemblome doctor
 ```
 
-It says what is wrong and what helps. If that doesn't help, [tell us](../../../issues), but never with a key in it.
+It says what is wrong and what helps. More: [when something is wrong](trouble.md).

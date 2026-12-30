@@ -26,7 +26,7 @@ The first line downloads the program into the folder you are in, which in a new 
 
 ## The first answer
 
-1. The window says who will live here and where, and asks for a key for a model. A key for Claude, OpenAI, Gemini or OpenRouter will do. Whoever owns it pays for what is used.
+1. The window says who will live here and where, and asks for a key for a model. [Keys and money](keys-and-money.md) says which one to take and what it costs.
 2. Press Enter, and the page for the key opens in your browser. Make a key there and copy it.
 3. Go back to the window with assemblome and paste the key with **one** right click. You see only how many characters have arrived, never the key. In the old console window a small menu opens: take *Paste*. Press Enter.
 4. The key is tried with one very short request. If it is wrong, you are asked again.
@@ -77,4 +77,4 @@ Do this after the first conversation. The agent then starts when you log in, and
 .\assemblome.exe doctor
 ```
 
-It says what is wrong and what helps. If that doesn't help, [tell us](../../../issues), but never with a key in it.
+It says what is wrong and what helps. More: [when something is wrong](trouble.md).

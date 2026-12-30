@@ -30,6 +30,8 @@ if ($?) { .\assemblome.exe }
 
 If you download it with a browser instead, Windows warns that it doesn't know the publisher: "More info", then "Run anyway". Windows is new since 0.2.5, so please tell us what goes wrong.
 
+**Help, step by step:** [Windows](docs/windows.md) | [Linux and servers](docs/linux.md) | [keys and money](docs/keys-and-money.md) | [moving in](docs/moving-in.md) | [on your phone](docs/phone.md) | [update and remove](docs/update-and-leave.md) | [when something is wrong](docs/trouble.md)
+
 ## Living with it
 
 **It remembers.** What was said long ago becomes short memories, and what is new stays word for word.
@@ -89,7 +91,7 @@ If you download it with a browser instead, Windows warns that it doesn't know th
 - Give a key only where the program asks for one. What you type as a message goes to the model's company and stays in the conversation.
 - To update on a Mac or Linux, quit the agent, paste the install lines again and `/quit`. Then type `"./$f" install` in the same window: without that, `assemblome` stays the old version. On Windows, quit and paste the install lines again. Every conversation stays, and `--version` shows which one you have.
 - What you write goes to that company. The conversation and the key stay in `~/.assemblome`.
-- "Command not found"? Open a new terminal. If it is still not found, start the downloaded file again: `/quit` there shows the line that works.
-- If something is wrong, type `assemblome doctor`. Then [tell us](../../issues), but never with a key in it.
+- "Command not found"? Open a new terminal. If it is still not found, [this line helps](docs/trouble.md#command-not-found).
+- If something is wrong, type `assemblome doctor`. Then [tell us](../../issues/new/choose), but never with a key in it.
 
 The [releases page](../../releases) has all files and their checksums, and `INSTALL.txt` has the longer instructions.
