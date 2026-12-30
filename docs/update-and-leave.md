@@ -30,7 +30,7 @@ curl.exe -fL -o assemblome.exe https://github.com/SauersML/assemblome-releases/r
 .\assemblome.exe --version
 ```
 
-If you want the version before back, end your agent and download that one over it in the same way, here 0.3.5. What was said stays. `update back` can't do that here, because the old file is gone once the new one lies in its place.
+If you want the version before back, end your agent with `/quit` and download that one over it in the same way. The number in the address says which one, here 0.3.5. What was said stays. `update back` can't do that here, because the old file is gone once the new one lies in its place.
 
 ```powershell
 curl.exe -fL -o assemblome.exe https://github.com/SauersML/assemblome-releases/releases/download/v0.3.5/assemblome-windows-x86_64.exe
