@@ -15,11 +15,13 @@ f=assemblome-$(uname -s | sed 's/Darwin/macos/;s/Linux/linux/')-$(uname -m | sed
 curl -fL -o "$f" "https://github.com/SauersML/assemblome-releases/releases/latest/download/$f" && chmod +x "$f" && "./$f"
 ```
 
-It asks for an API key for your model (Claude, OpenAI, Gemini or OpenRouter), and offers to let you type `assemblome` in any folder. Say yes to that. After that, `assemblome` brings your agent back, `/help` shows what there is, and `/quit` ends it.
+It asks for an API key for your model (Claude, OpenAI, Gemini or OpenRouter), and offers to let you type `assemblome` in any folder. Say yes to that. After that, `assemblome` brings your agent back, `/help` shows what there is, and `/quit` ends it. If you read "command not found" then, your terminal doesn't look in the right folder yet: [one line helps](docs/trouble.md#command-not-found).
 
 You need macOS 11 or newer, or Linux with glibc 2.28 or newer and OpenSSL.
 
 ## Install (Windows)
+
+**In 0.3.5 the first start on Windows doesn't ask for your key.** It says "it needs a terminal for that" and ends. We have found it and are mending it in the next version. If you can wait, wait for 0.3.6.
 
 Windows 10 (version 1809) or newer, on an Intel or AMD processor. Paste this into PowerShell:
 
@@ -83,15 +85,28 @@ If you download it with a browser instead, Windows warns that it doesn't know th
   <img src="img/moving-light.svg" width="100%" alt="On the left a conversation in Claude Code about a program that waters a balcony. Below it the command assemblome import session.jsonl --as pickle, and the answer: pickle remembers all of it now. On the right the same conversation in assemblome, where it goes on: The tomatoes look thirsty. Then we water twice.">
 </picture>
 
+## Update
+
+First quit the agent with `/quit`. If it runs from the downloaded file and is still open, it goes on, but these lines fail: with "killed" on a Mac, with "Text file busy" on Linux. On a Mac or on Linux, paste this. The word `install` in the last line matters: without it, `assemblome` goes on starting the old version.
+
+```sh
+f=assemblome-$(uname -s | sed 's/Darwin/macos/;s/Linux/linux/')-$(uname -m | sed 's/aarch64/arm64/')
+curl -fL -o "$f" "https://github.com/SauersML/assemblome-releases/releases/latest/download/$f" && chmod +x "$f" && "./$f" install
+```
+
+Then type `assemblome`. `assemblome --version` says which version you have. If your agent runs as a service, `assemblome update install` shows the line to type instead.
+
+On Windows, paste the two install lines again in the folder where `assemblome.exe` is.
+
 ## Good to know
 
 - The agent can do on your computer whatever you can do, and runs commands without asking first. If that worries you, give it a user account of its own.
-- You pay the model's company for what you use. A new home stops at 20 dollars a day. `/usage` shows the cost so far. The limit may not stop a model whose price assemblome doesn't know yet, so set a limit at the company, too.
+- You pay the model's company for what you use. A new home stops at 20 dollars a day. `/usage` shows the cost so far. **In 0.3.5 the limit doesn't stop a model whose price assemblome doesn't know yet, such as Claude Opus 5.6.** The next version mends that. Once the limit is reached, each message that you still write may cost up to 5 more requests. So set a limit at the company, too.
 - If there is a key in your environment already, such as `ANTHROPIC_API_KEY`, it is used without a question.
 - Give a key only where the program asks for one. What you type as a message goes to the model's company and stays in the conversation.
-- To update on a Mac or Linux, quit the agent, paste the install lines again and `/quit`. Then type `"./$f" install` in the same window: without that, `assemblome` stays the old version. On Windows, quit and paste the install lines again. Every conversation stays, and `--version` shows which one you have.
+- To [update](#update), don't leave out the word `install`. Every conversation stays.
 - What you write goes to that company. The conversation and the key stay in `~/.assemblome`.
-- "Command not found"? Open a new terminal. If it is still not found, [this line helps](docs/trouble.md#command-not-found).
+- "Command not found"? On a Mac or Linux, [this line helps](docs/trouble.md#command-not-found). On Windows, type `.\assemblome.exe` in the folder where the file is, or [set it up for every folder](docs/windows.md#the-next-time).
 - If something is wrong, type `assemblome doctor`. Then [tell us](../../issues/new/choose), but never with a key in it.
 
 The [releases page](../../releases) has all files and their checksums, and `INSTALL.txt` has the longer instructions.

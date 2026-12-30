@@ -6,6 +6,8 @@ You need Windows 10, version 1809 or newer, or Windows 11, on an Intel or AMD pr
 
 Windows is new here since 0.2.5 and has been used far less than Mac and Linux. If something goes wrong, please [tell us](../../../issues), but never with a key in it.
 
+**In 0.3.5 the first start on Windows doesn't ask for your key.** It says "it needs a terminal for that" and ends. We have found it and are mending it in the next version. If you can wait, wait for 0.3.6.
+
 ## Start it
 
 Open the start menu, type `powershell`, and open **Windows PowerShell**. Paste these two lines with a right click, and press Enter:
@@ -70,6 +72,10 @@ On the other pages, `assemblome` stands for whatever you type: `.\assemblome.exe
 Do this after the first conversation. The agent then starts when you log in, and **ends when you log out**. On Windows it can't run while nobody is logged in, and it sleeps while the computer sleeps.
 
 `.\assemblome.exe service status` says how it is, and `.\assemblome.exe service remove` takes that back. The conversations stay.
+
+## Update and remove
+
+[A page of its own](update-and-leave.md) has the lines for both.
 
 ## If something is wrong
 

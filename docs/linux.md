@@ -13,19 +13,19 @@ f=assemblome-$(uname -s | sed 's/Darwin/macos/;s/Linux/linux/')-$(uname -m | sed
 curl -fL -o "$f" "https://github.com/SauersML/assemblome-releases/releases/latest/download/$f" && chmod +x "$f" && "./$f"
 ```
 
-On a server, read [the next part](#on-a-server) first.
+On a server, read [the part on servers](#on-a-server) first. If there is no `curl`: `sudo apt install curl` on Debian and Ubuntu.
 
 1. You read who will live here and where, and it asks for a key for a model. [Keys and money](keys-and-money.md) says which one to take and what it costs.
 2. On a desktop, Enter opens the page for the key. Over ssh no browser can open: open the address on your own computer instead.
 3. Make a key there, copy it, paste it into the terminal and press Enter. You see only how many characters have arrived, never the key. It is tried with one very short request.
 4. It asks whether you want to type `assemblome` in any folder. Enter says yes.
-5. When you read "Say something, or /help", write something and press Enter.
+5. Your agent may speak first. When you read "Say something, or /help", write something and press Enter.
 
 `/quit` ends it, and `assemblome` brings your agent back. What was said stays.
 
 ## If it doesn't start
 
-**"A safe connection needs OpenSSL, and there is none here that I can use."** Install it, then start again. On Debian and Ubuntu:
+**"A safe connection needs OpenSSL, and there is none here that I can use."** Your key is kept all the same. Install OpenSSL, then start again. On Debian and Ubuntu:
 
 ```sh
 sudo apt install openssl ca-certificates
@@ -37,10 +37,16 @@ On Fedora and RHEL:
 sudo dnf install openssl ca-certificates
 ```
 
-**"assemblome: command not found".** Log out and in again: many systems look in `~/.local/bin` only when it was there at the login. If it is still not found, start the file that you downloaded once more, such as `./assemblome-linux-x86_64`, and end it with `/quit`: it shows the line that helps. The program itself is always here:
+**"assemblome: command not found".** Log out and in again: many systems look in `~/.local/bin` only when it was there at the login. If that doesn't help, type this once, and then open a new terminal:
 
 ```sh
-~/.assemblome/program/assemblome
+echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.bashrc
+```
+
+That is for bash. [Other shells](trouble.md#command-not-found) have a line of their own. Until then this starts it:
+
+```sh
+~/.local/bin/assemblome
 ```
 
 **The shell says "not found" or "No such file", although the file is there.** Then the system probably has no glibc, as on Alpine.
@@ -59,6 +65,12 @@ ldd --version
 
 ```sh
 sudo adduser robin
+```
+
+On Fedora and RHEL that sets no password. If `robin` should log in with one, and not with an ssh key, type this as well:
+
+```sh
+sudo passwd robin
 ```
 
 If you log in with an ssh key, these two lines let the same key in for `robin`:
@@ -122,6 +134,10 @@ assemblome page
 ```
 
 It shows an address that is good once. Open it in your browser, and leave the ssh window open. If the address has another number than 7340, begin again with that number in both places. Nothing has to be opened in the firewall. For your phone there is [a page of its own](phone.md).
+
+## Update and remove
+
+[A page of its own](update-and-leave.md) has the lines for both.
 
 ## If something is wrong
 
