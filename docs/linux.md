@@ -13,7 +13,7 @@ f=assemblome-$(uname -s | sed 's/Darwin/macos/;s/Linux/linux/')-$(uname -m | sed
 curl -fL -o "$f" "https://github.com/SauersML/assemblome-releases/releases/latest/download/$f" && chmod +x "$f" && "./$f"
 ```
 
-On a server, read [the part on servers](#on-a-server) first. If there is no `curl`: `sudo apt install curl` on Debian and Ubuntu.
+On a server, read [the part on servers](#on-a-server) first. If there is no `curl`: `sudo apt update && sudo apt install curl` on Debian and Ubuntu.
 
 1. You read who will live here and where, and it asks for a key for a model. [Keys and money](keys-and-money.md) says which one to take and what it costs.
 2. On a desktop, Enter opens the page for the key. Over ssh no browser can open: open the address on your own computer instead.
@@ -25,10 +25,10 @@ On a server, read [the part on servers](#on-a-server) first. If there is no `cur
 
 ## If it doesn't start
 
-**"A safe connection needs OpenSSL, and there is none here that I can use."** Your key is kept all the same. Install OpenSSL, then start again. On Debian and Ubuntu:
+**"A safe connection needs OpenSSL, and there is none here that I can use."** Your key is kept all the same. Install OpenSSL, start again, and write something: the old message may still stand there, but now you get an answer. On Debian and Ubuntu:
 
 ```sh
-sudo apt install openssl ca-certificates
+sudo apt update && sudo apt install openssl ca-certificates
 ```
 
 On Fedora and RHEL:
@@ -76,7 +76,7 @@ sudo passwd robin
 If you log in with an ssh key, these two lines let the same key in for `robin`:
 
 ```sh
-sudo install -d -m 700 -o robin -g robin /home/robin/.ssh
+sudo install -d -m 700 -o robin -g robin /home/robin/.ssh &&
 sudo install -m 600 -o robin -g robin ~/.ssh/authorized_keys /home/robin/.ssh/
 ```
 

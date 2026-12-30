@@ -16,7 +16,7 @@ On Windows it is `.\assemblome.exe doctor`, in the folder where the program is.
 | `assemblome` "is not recognized" (Windows) | Type `.\assemblome.exe` in the folder where the file is. More: [Windows](windows.md#the-next-time) |
 | "Windows protected your PC" | *More info*, then *Run anyway*. More: [Windows](windows.md#start-it) |
 | "cannot be opened because the developer cannot be verified", or "Apple could not verify" (Mac) | The file came with a browser. See [below](#a-mac-doesnt-open-the-file) |
-| "A safe connection needs OpenSSL" (Linux) | `sudo apt install openssl ca-certificates`, or `sudo dnf install openssl ca-certificates`. More: [Linux](linux.md#if-it-doesnt-start) |
+| "A safe connection needs OpenSSL" (Linux) | `sudo apt update && sudo apt install openssl ca-certificates`, or `sudo dnf install openssl ca-certificates`. Then start again and write something. More: [Linux](linux.md#if-it-doesnt-start) |
 | "not found", although the file is there (Linux) | Alpine and others with musl: it doesn't run there |
 | "it needs a terminal for that" (Windows, 0.3.5) | A fault in 0.3.5: the first start doesn't ask for the key there. If you can wait, wait for 0.3.6 |
 | "Failed to open the file assemblome.exe: Permission denied" (Windows), when you paste the install lines | It still runs. `/quit` there, then paste them again |
