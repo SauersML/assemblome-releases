@@ -61,10 +61,22 @@ The [install lines](../README.md#install-mac-or-linux) avoid this.
 | Something about payment or credit | Look at your account at the company. A new account mostly has to buy credit first |
 | Too many requests, or the server is busy | Wait. assemblome tries again by itself, and says when |
 | It waits for midnight | The [limit for a day](keys-and-money.md#the-limit-for-a-day) is reached |
+| No answer any more, and `/settings` does nothing | See [below](#no-answer-any-more) |
 | It can't reach the company | Is the internet there? In a company there may be a proxy: assemblome uses `HTTPS_PROXY`, and on Windows also the settings of the system |
 | It forgets what you just said, with a model on your own computer | Its [context length](keys-and-money.md#a-model-on-your-own-computer) is too small |
 
 `/failures` in the conversation, or `assemblome failures` in a terminal, lists what went wrong, the newest first.
+
+## No answer any more
+
+In 0.3.6 this can happen in line mode, which writes plain lines and draws no screen (`--linear` or `ACCESSIBLE=1`). The [limit for a day](keys-and-money.md#the-limit-for-a-day) is used up, and so are the 20 messages that may still cost something after it. Then the next message gets no answer, and `/settings` waits behind it. Type these two, one after the other, with the number that you want:
+
+```text
+/stop
+/settings set dollarsPerDay 50
+```
+
+Then write your message again. 0.3.7 will mend it.
 
 ## After an update it is still the old version
 

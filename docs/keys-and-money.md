@@ -43,6 +43,7 @@ When it is reached, whoever is at work finishes the step they are in. Then they 
 
 - The last step can cost more than was left.
 - If you write to your agent on such a day, it still answers. Each message pays for at most 5 requests to the model, and at most 20 messages a day do.
+- In line mode (`--linear`) with 0.3.6, the message after those 20 may get no answer, and `/settings` waits behind it. [This helps](trouble.md#no-answer-any-more).
 - A model whose price assemblome doesn't know yet counts as the dearest one of the same company, or of all companies if it doesn't know the company either. So with a new, cheap model the limit comes much too early: a day that really costs 1 dollar may count as 20. If that happens, look at the company's own page for what you have really spent, and set a higher number, as above. Go back to a lower one when you change to a model whose price is known.
 - It is for one home. An agent with a home of its own, such as heron, has a key and a limit of its own.
 - Your agent can change it, like any other setting.
