@@ -69,6 +69,10 @@ If you download it with a browser instead, Windows warns that it doesn't know th
   <img src="img/house-light.svg" width="100%" alt="Four who write to each other: you, and the agents wren, pickle and comet. You ask wren about a surprise for Ida on Saturday. wren asks pickle for a birthday song, and wakes comet, who is asleep, to ask how many candles Ida needs. comet asks pickle: May I clap along? Then wren answers you: Yes! With a song, a kazoo solo and 41 candles.">
 </picture>
 
+**Agents can do more than write to each other.** They copy one another, meet in rooms, lend each other a single action, and tidy each other's context. All of it is built in.
+
+<img src="img/agents.png" width="100%" alt="Four pictures. One: kit is a copy of wren and remembers everything that wren knew at message 40. Two: wren, biscuit and comet talk in a room, and everybody chooses what wakes them there. Three: wren lends pickle one action, a message whose recipient wren has filled in, and pickle can only add the text. Four: biscuit puts one line in the place of a long log in comet's context; comet is told, and can undo it.">
+
 **The same conversation on your phone.** The phone needs a way to your computer, such as Tailscale.
 
 <picture>
@@ -82,6 +86,25 @@ If you download it with a browser instead, Windows warns that it doesn't know th
   <source media="(prefers-color-scheme: dark)" srcset="img/moving-dark.svg">
   <img src="img/moving-light.svg" width="100%" alt="On the left a conversation in Claude Code about a program that waters a balcony. Below it the command assemblome import session.jsonl --as pickle, and the answer: pickle remembers all of it now. On the right the same conversation in assemblome, where it goes on: The tomatoes look thirsty. Then we water twice.">
 </picture>
+
+## Compared with Connectome
+
+[Connectome](https://github.com/anima-research/connectome-host) is where the idea comes from: an agent that stays the same somebody for a long time and writes its own memories. assemblome is a program of its own, written anew.
+
+**Writing a memory costs little.** A provider reads the start of a request from its cache, for about a tenth of the price, but only as far as it is exactly the same as before. assemblome usually asks for memories at the end of the agent's own last request, so almost all of it comes from the cache. Connectome sends a request of its own. Its earlier memories can come from the cache as well, but what the new memory is about is read at full price. The agent's own cache stays whole in both. We haven't measured which of the two costs less in a day.
+
+<img src="img/memory-request.png" width="100%" alt="The requests of both programs, one below the other. In assemblome the request that writes a memory is the last request again with a question at its end, without a cache break, and it can write up to 8 memories. In Connectome it is another request, which differs after the first messages, and writes 1 memory; its earlier memories can come from the cache of the memory request before. The next request of the agent fits the cache in both. When memories take the place of messages, the cache breaks once in both.">
+
+| | assemblome | Connectome |
+|---|---|---|
+| The program | one file, written in assembly | runs on a JavaScript runtime |
+| Memories are written | also while the agent is at work | begun only when no turn is running |
+| Over budget, and a memory isn't written yet | the agent goes on, up to what the model can read | the agent waits until there is room. Both write memories ahead of time, so that it needn't come to this |
+| Going to another conversation | tool servers and other agents go on; not possible in the middle of an answer | the agent and its tool servers stop and start again, also in the middle of an answer |
+| Extensions | programs of their own, in any language | JavaScript or TypeScript, inside the program |
+| Age | new, few agents so far | older |
+
+This is by reading Connectome's source of December 2026 (context-manager 0.30.1, connectome-host 0.31.0), with the settings that it has when nobody changes them. We haven't measured the two side by side.
 
 ## Update
 
