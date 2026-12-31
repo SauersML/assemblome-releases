@@ -4,7 +4,7 @@ An AI agent that lives in your terminal and remembers you from day to day. One f
 
 <img src="img/talk.svg" width="100%" alt="A terminal. Somebody asks how much rye was in the last bread, and says that their tea needs 3 minutes. The agent wren searches a file and answers: 200 g, with 300 g of wheat. Three minutes later wren writes without being asked: Your tea is ready.">
 
-The pictures on this page were played in the real program. What the agents say in them, we wrote: no model was asked.
+The pictures of conversations on this page were played in the real program. What the agents say in them, we wrote: no model was asked. The picture of what agents can do together and the one that compares two programs are drawings.
 
 ## Install (Mac or Linux)
 
