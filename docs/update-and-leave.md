@@ -30,10 +30,10 @@ curl.exe -fL -o assemblome.exe https://github.com/SauersML/assemblome-releases/r
 .\assemblome.exe --version
 ```
 
-If you want the version before back, end your agent with `/quit` and download that one over it in the same way. The number in the address says which one, here 0.3.6. What was said stays. `update back` can't do that here, because the old file is gone once the new one lies in its place.
+If you want the version before back, end your agent with `/quit` and download that one over it in the same way. The number in the address says which one, here 0.3.7. What was said stays. `update back` can't do that here, because the old file is gone once the new one lies in its place.
 
 ```powershell
-curl.exe -fL -o assemblome.exe https://github.com/SauersML/assemblome-releases/releases/download/v0.3.6/assemblome-windows-x86_64.exe
+curl.exe -fL -o assemblome.exe https://github.com/SauersML/assemblome-releases/releases/download/v0.3.7/assemblome-windows-x86_64.exe
 ```
 
 **If your agent runs as a service,** don't quit it. On a Mac or on Linux, paste this in a terminal:
@@ -64,7 +64,7 @@ The third line has to say `True`. If it says `False`, stop here and paste the li
 
 On every system your agent finishes what it is doing, and then the new version takes over. If that can't start, the old one comes back by itself. `assemblome update back` goes back later, too. If a tool server is missing afterwards, [this helps](trouble.md#a-tool-server-doesnt-start).
 
-**A second agent,** such as heron, has a program of its own. Add `--data ~/.assemblome-heron` right behind the name of the program.
+**A second agent,** such as heron, has a program of its own. Add `--data ~/.assemblome-heron` right behind the name of the program. `update-service.sh` takes only the folder, as shown above.
 
 **If you come from 0.3.0 or older,** read "Before you update" in the [notes of 0.3.1](https://github.com/SauersML/assemblome-releases/releases/tag/v0.3.1) first.
 
