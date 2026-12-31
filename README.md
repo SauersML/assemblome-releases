@@ -85,16 +85,44 @@ If you download it with a browser instead, Windows warns that it doesn't know th
 
 ## Update
 
-First quit the agent with `/quit`. If it runs from the downloaded file and is still open, it goes on, but these lines fail: with "killed" on a Mac, with "Text file busy" on Linux. On a Mac or on Linux, paste this. The word `install` in the last line puts the new version in the place of the old one.
+**If you start Assemblome yourself:** quit the agent with `/quit`. If it runs from the downloaded file and is still open, it goes on, but these lines fail: with "killed" on a Mac, with "Text file busy" on Linux. On a Mac or on Linux, paste this. The word `install` in the last line puts the new version in the place of the old one.
 
 ```sh
 f=assemblome-$(uname -s | sed 's/Darwin/macos/;s/Linux/linux/')-$(uname -m | sed 's/aarch64/arm64/')
 curl -fL -o "$f" "https://github.com/SauersML/assemblome-releases/releases/latest/download/$f" && chmod +x "$f" && "./$f" install
 ```
 
-Then type `assemblome`. `assemblome --version` says which version you have. If your agent runs as a service, `assemblome update install` shows the line to type instead.
+Then type `assemblome`. `assemblome --version` says which version you have.
 
 On Windows, quit first, too. Then paste the two install lines again in the folder where `assemblome.exe` is.
+
+**If your agent runs as a service:** don't quit it. On a Mac or on Linux, paste this in a terminal:
+
+```sh
+curl -fLO https://github.com/SauersML/assemblome-releases/releases/latest/download/update-service.sh && sh update-service.sh
+```
+
+[This small script](https://github.com/SauersML/assemblome-releases/releases/latest/download/update-service.sh) fetches the new version and installs it with the words your service was installed with, such as `--recipe`. A question may come. Without a yes to what your agent can't do without, the old version goes on. For another home, put its folder at the end: `sh update-service.sh ~/.assemblome-heron`.
+
+On Windows, don't quit it either. In PowerShell, in the folder where `assemblome.exe` is (in cmd, type `powershell` first):
+
+```powershell
+curl.exe -fLO https://github.com/SauersML/assemblome-releases/releases/latest/download/assemblome-windows-x86_64.exe
+curl.exe -fLO https://github.com/SauersML/assemblome-releases/releases/latest/download/SHA256SUMS
+(Get-Content SHA256SUMS) -contains "$((Get-FileHash assemblome-windows-x86_64.exe).Hash.ToLower())  assemblome-windows-x86_64.exe"
+cmd /c "assemblome.exe update install > update.txt 2>&1"
+notepad update.txt
+```
+
+If you installed the service with `--data`, name the same folder in the fourth line, too, without a `\` at its end:
+
+```powershell
+cmd /c "assemblome.exe --data ""C:\Users\you\my agent"" update install > update.txt 2>&1"
+```
+
+The third line has to say `True`: then the new program is the one that belongs to this release. If it says `False`, stop here and paste the lines again. The agent goes on meanwhile.
+
+Copy the whole line that begins with `NEW` from the text, put `.\assemblome-windows-x86_64.exe` in place of `NEW`, and press Enter. If a question comes, read it: Enter says yes, and Esc says no. After a no the new version takes over without what was asked about. If your agent can't do without that, nothing changes and the old version goes on.
 
 ## Good to know
 
