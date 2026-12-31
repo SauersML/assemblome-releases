@@ -4,7 +4,7 @@ From the download to the first answer, and what helps when something is in the w
 
 You need Windows 10, version 1809 or newer, or Windows 11, on an Intel or AMD processor. There is no file for ARM: Windows 11 may be able to run this one there, but nobody has tried. You don't need administrator rights.
 
-Windows is new here since 0.2.5 and has been used far less than Mac and Linux. If something goes wrong, please [tell us](../../../issues), but never with a key in it.
+assemblome has been used far less on Windows than on Mac and Linux. If something goes wrong, please [tell us](../../../issues), but never with a key in it.
 
 ## Start it
 

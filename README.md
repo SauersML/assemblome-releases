@@ -28,7 +28,7 @@ curl.exe -fL -o assemblome.exe https://github.com/SauersML/assemblome-releases/r
 if ($?) { .\assemblome.exe }
 ```
 
-If you download it with a browser instead, Windows warns that it doesn't know the publisher: "More info", then "Run anyway". Windows is new since 0.2.5, so please tell us what goes wrong.
+If you download it with a browser instead, Windows warns that it doesn't know the publisher: "More info", then "Run anyway". Fewer people have used it on Windows, so please tell us what goes wrong.
 
 **Help, step by step:** [Windows](docs/windows.md) | [Linux and servers](docs/linux.md) | [keys and money](docs/keys-and-money.md) | [moving in](docs/moving-in.md) | [on your phone](docs/phone.md) | [update and remove](docs/update-and-leave.md) | [when something is wrong](docs/trouble.md)
 

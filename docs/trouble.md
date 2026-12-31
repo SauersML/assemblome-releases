@@ -61,48 +61,32 @@ The [install lines](../README.md#install-mac-or-linux) avoid this.
 | Something about payment or credit | Look at your account at the company. A new account mostly has to buy credit first |
 | Too many requests, or the server is busy | Wait. assemblome tries again by itself, and says when |
 | It waits for midnight | The [limit for a day](keys-and-money.md#the-limit-for-a-day) is reached |
-| No answer any more, and `/settings` does nothing | See [below](#no-answer-any-more) |
 | A tool server doesn't start | See [below](#a-tool-server-doesnt-start) |
-| It writes again and again about its own files, and nobody has asked it to | See [below](#it-wakes-itself-again-and-again) |
+| Two agents wake each other again and again | See [below](#two-agents-wake-each-other) |
 | It can't reach the company | Is the internet there? In a company there may be a proxy: assemblome uses `HTTPS_PROXY`, and on Windows also the settings of the system |
 | It forgets what you just said, with a model on your own computer | Its [context length](keys-and-money.md#a-model-on-your-own-computer) is too small |
 
 `/failures` in the conversation, or `assemblome failures` in a terminal, lists what went wrong, the newest first.
 
-## No answer any more
+## Two agents wake each other
 
-In 0.3.6 this can happen in line mode, which writes plain lines and draws no screen (`--linear` or `ACCESSIBLE=1`). The [limit for a day](keys-and-money.md#the-limit-for-a-day) is used up, and so are the 20 messages that may still cost something after it. Then the next message gets no answer, and `/settings` waits behind it. Type these two, one after the other, with the number that you want:
+This can happen when each of the two has a rule for waking on the other's file `logs/failures.log`, and the provider refuses the requests: each one that is refused leaves a line there. Each time costs money. It ends at the [limit for a day](keys-and-money.md#the-limit-for-a-day), and after midnight a new day begins.
 
-```text
-/stop
-/settings set dollarsPerDay 50
-```
-
-Then write your message again. From 0.3.7 on, `/settings` works there at once: [update](update-and-leave.md#update).
-
-## It wakes itself again and again
-
-In 0.3.6 this can happen when a rule for waking watches files that assemblome itself writes in the agent's data folder: the folders `folders` and `logs`, or the file `logs/calls.log`. Each request changes them, and that wakes the agent again, about once a second, also when nobody is there. A rule on the file `logs/failures.log` does the same while the provider refuses the requests: each one that is refused leaves a line there. Each time costs money. It ends at the [limit for a day](keys-and-money.md#the-limit-for-a-day), and after midnight a new day begins.
-
-Such a rule is only there if you or your agent has made it, or if it came with a recipe. This shows all rules:
+This shows all rules:
 
 ```text
 /rule list
 ```
 
-Take it out with its name, here `mirror`:
+Take one of the two out with its name, here `mirror`:
 
 ```text
 /rule remove mirror
 ```
 
-On a Mac and on Linux, 0.3.6 refuses a rule for `folders`, unless its `path` is a link or, on a Mac, has other capitals. On Windows it never refuses it. A folder of your own beside the data folder isn't affected.
-
-From 0.3.7 on, an agent no longer wakes itself like that: [update](update-and-leave.md#update). Two agents can still wake each other, when each has a rule on the other's `logs/failures.log` and the provider refuses the requests. Then take out one of the two rules.
-
 ## A tool server doesn't start
 
-From 0.3.7 on, a tool server waits until somebody has said yes to it, when a file in the folder names it or a `.env` fills in what it starts. You are asked when you start the agent in a terminal. While it runs, also as a service, this says yes to all that wait:
+A tool server waits until somebody has said yes to it, when a file in the folder names it or a `.env` fills in what it starts. You are asked when you start the agent in a terminal. While it runs, also as a service, this says yes to all that wait:
 
 ```sh
 assemblome mcp yes
@@ -110,9 +94,9 @@ assemblome mcp yes
 
 If the answer says that you haven't seen something yet, read what it shows and type it once more. `assemblome mcp no` leaves them out.
 
-## After an update it is still the old version
+## The update isn't there
 
-The new file has to be started with the word `install` once. [Update](update-and-leave.md#update) has the lines.
+When `assemblome --version` still says the number from before: the new file has to be started with the word `install` once. [Update](update-and-leave.md#update) has the lines.
 
 ## Tell us
 
