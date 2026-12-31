@@ -36,13 +36,33 @@ If you want the version before back, end your agent with `/quit` and download th
 curl.exe -fL -o assemblome.exe https://github.com/SauersML/assemblome-releases/releases/download/v0.3.6/assemblome-windows-x86_64.exe
 ```
 
-**If your agent runs as a service,** download the new file, but type this in place of the last step:
+**If your agent runs as a service,** don't quit it. On a Mac or on Linux, paste this in a terminal:
 
 ```sh
-assemblome update install
+curl -fLO https://github.com/SauersML/assemblome-releases/releases/latest/download/update-service.sh && sh update-service.sh
 ```
 
-It changes nothing yet. It shows the line to type, with a word such as NEW in it. Put the path of the new file there. Your agent finishes what it is doing, and then the new version takes over. If that can't start, the old one comes back by itself. `assemblome update back` goes back later, too. If a tool server is missing afterwards, [this helps](trouble.md#a-tool-server-doesnt-start).
+[This small script](https://github.com/SauersML/assemblome-releases/releases/latest/download/update-service.sh) fetches the new version and installs it with the words your service was installed with, such as `--recipe`. A question may come. Without a yes to what your agent can't do without, the old version goes on. For another home, put its folder at the end: `sh update-service.sh ~/.assemblome-heron`.
+
+On Windows, don't quit it either. Go to the folder where `assemblome.exe` is, and paste this into PowerShell (in cmd, type `powershell` first):
+
+```powershell
+curl.exe -fLO https://github.com/SauersML/assemblome-releases/releases/latest/download/assemblome-windows-x86_64.exe
+curl.exe -fLO https://github.com/SauersML/assemblome-releases/releases/latest/download/SHA256SUMS
+(Get-Content SHA256SUMS) -contains "$((Get-FileHash assemblome-windows-x86_64.exe).Hash.ToLower())  assemblome-windows-x86_64.exe"
+cmd /c "assemblome.exe update install > update.txt 2>&1"
+notepad update.txt
+```
+
+If you installed the service with `--data`, name the same folder in the fourth line, too, without a `\` at its end:
+
+```powershell
+cmd /c "assemblome.exe --data ""C:\Users\you\my agent"" update install > update.txt 2>&1"
+```
+
+The third line has to say `True`. If it says `False`, stop here and paste the lines again. The agent goes on meanwhile. `update install` changes nothing yet. It shows a line that begins with `NEW`. Copy that whole line from the text, put `.\assemblome-windows-x86_64.exe` in place of `NEW`, and press Enter. If a question comes, Enter says yes, and Esc says no.
+
+On every system your agent finishes what it is doing, and then the new version takes over. If that can't start, the old one comes back by itself. `assemblome update back` goes back later, too. If a tool server is missing afterwards, [this helps](trouble.md#a-tool-server-doesnt-start).
 
 **A second agent,** such as heron, has a program of its own. Add `--data ~/.assemblome-heron` right behind the name of the program.
 
