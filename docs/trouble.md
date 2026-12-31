@@ -70,7 +70,7 @@ The [install lines](../README.md#install-mac-or-linux) avoid this.
 
 ## Two agents wake each other
 
-This can happen when each of the two has a rule for waking on the other's file `logs/failures.log`, and the provider refuses the requests: each one that is refused leaves a line there. Each time costs money. It ends at the [limit for a day](keys-and-money.md#the-limit-for-a-day), and after midnight a new day begins.
+This can happen when each of the two has a rule for waking on the other's file `logs/failures.log`, and the provider refuses the requests: each one that is refused leaves a line there. It goes on until the provider accepts requests again or one of the two rules is gone. Don't count on the [limit for a day](keys-and-money.md#the-limit-for-a-day) to end it: we haven't tried whether refused requests cost anything.
 
 This shows all rules:
 
