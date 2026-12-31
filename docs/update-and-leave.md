@@ -30,10 +30,10 @@ curl.exe -fL -o assemblome.exe https://github.com/SauersML/assemblome-releases/r
 .\assemblome.exe --version
 ```
 
-If you want the version before back, end your agent with `/quit` and download that one over it in the same way. The number in the address says which one, here 0.3.5. What was said stays. `update back` can't do that here, because the old file is gone once the new one lies in its place.
+If you want the version before back, end your agent with `/quit` and download that one over it in the same way. The number in the address says which one, here 0.3.6. What was said stays. `update back` can't do that here, because the old file is gone once the new one lies in its place.
 
 ```powershell
-curl.exe -fL -o assemblome.exe https://github.com/SauersML/assemblome-releases/releases/download/v0.3.5/assemblome-windows-x86_64.exe
+curl.exe -fL -o assemblome.exe https://github.com/SauersML/assemblome-releases/releases/download/v0.3.6/assemblome-windows-x86_64.exe
 ```
 
 **If your agent runs as a service,** download the new file, but type this in place of the last step:
@@ -42,7 +42,7 @@ curl.exe -fL -o assemblome.exe https://github.com/SauersML/assemblome-releases/r
 assemblome update install
 ```
 
-It changes nothing yet. It shows the line to type, with a word such as NEW in it. Put the path of the new file there. Your agent finishes what it is doing, and then the new version takes over. If that can't start, the old one comes back by itself. `assemblome update back` goes back later, too.
+It changes nothing yet. It shows the line to type, with a word such as NEW in it. Put the path of the new file there. Your agent finishes what it is doing, and then the new version takes over. If that can't start, the old one comes back by itself. `assemblome update back` goes back later, too. If a tool server is missing afterwards, [this helps](trouble.md#a-tool-server-doesnt-start).
 
 **A second agent,** such as heron, has a program of its own. Add `--data ~/.assemblome-heron` right behind the name of the program.
 

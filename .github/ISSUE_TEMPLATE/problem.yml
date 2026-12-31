@@ -18,7 +18,7 @@ body:
     attributes:
       label: Version
       description: "What `assemblome --version` says. On Windows: `.\\assemblome.exe --version`"
-      placeholder: assemblome 0.3.5, macOS on arm64
+      placeholder: assemblome 0.3.7, macOS on arm64
     validations:
       required: true
   - type: input

@@ -62,6 +62,7 @@ The [install lines](../README.md#install-mac-or-linux) avoid this.
 | Too many requests, or the server is busy | Wait. assemblome tries again by itself, and says when |
 | It waits for midnight | The [limit for a day](keys-and-money.md#the-limit-for-a-day) is reached |
 | No answer any more, and `/settings` does nothing | See [below](#no-answer-any-more) |
+| A tool server doesn't start | See [below](#a-tool-server-doesnt-start) |
 | It writes again and again about its own files, and nobody has asked it to | See [below](#it-wakes-itself-again-and-again) |
 | It can't reach the company | Is the internet there? In a company there may be a proxy: assemblome uses `HTTPS_PROXY`, and on Windows also the settings of the system |
 | It forgets what you just said, with a model on your own computer | Its [context length](keys-and-money.md#a-model-on-your-own-computer) is too small |
@@ -77,7 +78,7 @@ In 0.3.6 this can happen in line mode, which writes plain lines and draws no scr
 /settings set dollarsPerDay 50
 ```
 
-Then write your message again. 0.3.7 will mend it.
+Then write your message again. From 0.3.7 on, `/settings` works there at once: [update](update-and-leave.md#update).
 
 ## It wakes itself again and again
 
@@ -95,7 +96,19 @@ Take it out with its name, here `mirror`:
 /rule remove mirror
 ```
 
-On a Mac and on Linux, assemblome refuses a rule for `folders`, unless its `path` is a link or, on a Mac, has other capitals. On Windows it never refuses it. A folder of your own beside the data folder isn't affected. 0.3.7 will mend it.
+On a Mac and on Linux, 0.3.6 refuses a rule for `folders`, unless its `path` is a link or, on a Mac, has other capitals. On Windows it never refuses it. A folder of your own beside the data folder isn't affected.
+
+From 0.3.7 on, an agent no longer wakes itself like that: [update](update-and-leave.md#update). Two agents can still wake each other, when each has a rule on the other's `logs/failures.log` and the provider refuses the requests. Then take out one of the two rules.
+
+## A tool server doesn't start
+
+From 0.3.7 on, a tool server waits until somebody has said yes to it, when a file in the folder names it or a `.env` fills in what it starts. You are asked when you start the agent in a terminal. While it runs, also as a service, this says yes to all that wait:
+
+```sh
+assemblome mcp yes
+```
+
+If the answer says that you haven't seen something yet, read what it shows and type it once more. `assemblome mcp no` leaves them out.
 
 ## After an update it is still the old version
 

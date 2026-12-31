@@ -42,7 +42,7 @@ When it is reached, whoever is at work finishes the step they are in. Then they 
 **It is a help, not a guarantee:**
 
 - The last step can cost more than was left.
-- If you write to your agent on such a day, it still answers. Each message pays for at most 5 requests to the model, and at most 20 messages a day do.
+- If you write to your agent on such a day, it still answers. Each message pays for at most 5 requests to the model, and at most 20 messages a day do. From 0.3.7 on, all of them together may cost a quarter of the limit more, and at least a dollar more. After that it waits until midnight, unless you set a higher limit.
 - In line mode (`--linear`) with 0.3.6, the message after those 20 may get no answer, and `/settings` waits behind it. [This helps](trouble.md#no-answer-any-more).
 - With 0.3.6, a rule that watches assemblome's own files wakes the agent about once a second, until the limit is reached. [This helps](trouble.md#it-wakes-itself-again-and-again).
 - A model whose price assemblome doesn't know yet counts as the dearest one of the same company, or of all companies if it doesn't know the company either. So with a new, cheap model the limit comes much too early: a day that really costs 1 dollar may count as 20. If that happens, look at the company's own page for what you have really spent, and set a higher number, as above. Go back to a lower one when you change to a model whose price is known.
