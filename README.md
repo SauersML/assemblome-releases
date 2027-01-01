@@ -12,7 +12,7 @@ Paste this into a terminal:
 
 ```sh
 f=assemblome-$(uname -s | sed 's/Darwin/macos/;s/Linux/linux/')-$(uname -m | sed 's/aarch64/arm64/')
-curl -fL -o "$f" "https://github.com/SauersML/assemblome-releases/releases/latest/download/$f" && chmod +x "$f" && "./$f"
+curl -fL -o "$f.new" "https://github.com/SauersML/assemblome-releases/releases/latest/download/$f" && chmod +x "$f.new" && mv -f "$f.new" "$f" && "./$f"
 ```
 
 It asks for an API key for your model (Claude, OpenAI, Gemini or OpenRouter), and offers to let you type `assemblome` in any folder. Say yes to that. After that, `assemblome` brings your agent back, `/help` shows what there is, and `/quit` ends it. If your terminal doesn't look in the right folder for that yet, it offers to add the one line that helps. Say yes to that, too, and open a new terminal.
@@ -108,11 +108,11 @@ This is by reading Connectome's source of December 2026 (context-manager 0.30.1,
 
 ## Update
 
-**If you start Assemblome yourself:** quit the agent with `/quit`. If it runs from the downloaded file and is still open, it goes on, but these lines fail: with "killed" on a Mac, with "Text file busy" on Linux. On a Mac or on Linux, paste this. The word `install` in the last line puts the new version in the place of the old one.
+**If you start Assemblome yourself:** quit the agent with `/quit`. On a Mac or on Linux, then paste this. The word `install` in the last line puts the new version in the place of the old one.
 
 ```sh
 f=assemblome-$(uname -s | sed 's/Darwin/macos/;s/Linux/linux/')-$(uname -m | sed 's/aarch64/arm64/')
-curl -fL -o "$f" "https://github.com/SauersML/assemblome-releases/releases/latest/download/$f" && chmod +x "$f" && "./$f" install
+curl -fL -o "$f.new" "https://github.com/SauersML/assemblome-releases/releases/latest/download/$f" && chmod +x "$f.new" && mv -f "$f.new" "$f" && "./$f" install
 ```
 
 Then type `assemblome`. `assemblome --version` says which version you have.
