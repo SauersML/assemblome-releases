@@ -1,0 +1,37 @@
+# Only on the branch trial-sealed: a closed pack from a draft is opened, played and closed again on three systems.
+name: trial-sealed
+on:
+  push:
+    branches: [trial-sealed]
+permissions:
+  contents: read
+jobs:
+  play:
+    strategy:
+      fail-fast: false
+      matrix:
+        on: [ubuntu-24.04-arm, windows-2025, macos-15]
+    runs-on: ${{ matrix.on }}
+    timeout-minutes: 10
+    permissions:
+      contents: write  # a draft can be read only with this; it is used in two steps
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The pack
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download trial-sealed -R "$GITHUB_REPOSITORY" -p in.sealed && openssl version && python3 --version
+      - name: Playing
+        env:
+          PACK_KEY: ${{ secrets.PACK_KEY }}
+        run: python3 -I trial/sealed.py play in.sealed "said-${{ matrix.on }}.sealed" python3 try.py
+      - name: What it said, into the draft
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload trial-sealed -R "$GITHUB_REPOSITORY" --clobber "said-${{ matrix.on }}.sealed"
