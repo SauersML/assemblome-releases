@@ -4,7 +4,7 @@ name: trial-plays
 on:
   push:
     branches: [trial-plays]
-concurrency: {group: trial-late, cancel-in-progress: false}  # of its own, so that it waits for no other run here. Its pack and results have names of their own
+concurrency: {group: trial-serve, cancel-in-progress: false}  # of its own, so that it waits for no other run here. Its pack and results have names of their own
 permissions:
   contents: read
 defaults:
@@ -14,26 +14,28 @@ env:
   DRAFT: trial-plays
   AGE: tool/age/age
 jobs:
-  windows:
+  linux:
     strategy:
       fail-fast: false
       matrix:
-        part: [1]
-    runs-on: windows-2025
-    timeout-minutes: 110
+        include:
+          - {on: ubuntu-24.04, cpu: x86_64, tool: amd64, sum: 63d2f666efd5456eff86c956449ecb322f2b6eb6c5a5af4714ebb318650867cd}
+          - {on: ubuntu-24.04-arm, cpu: arm64, tool: arm64, sum: 2d6f8a8c3eb30f365103993601a71fce71e57eeccf6a4c43c42192f899eab436}
+    runs-on: ${{ matrix.on }}
+    timeout-minutes: 140
     environment: trial-plays
     permissions:
       contents: write  # a draft can't be read with less. "The pack" and "Sending" are given the token; checkout gets it by default and doesn't keep it
     env:
       PACK_TO: age1wc6javla8u6jp7t4jfekaya97c5r33238r5xyw6lcyzme7uxl9tsc0dwlv  # public: it closes, and can't open
-      TOOL: age-v1.4.0-windows-amd64.zip
-      TOOL_SUM: 127128b0b996b289f83515cf623665c720260cbfbb3546fbf5954e5f50b7b45f
-      PACK: late-windows.age
-      SUM: a1efd75c7e249a3519a72ffd81e59bac8ce7b8e1104fbf86692b675d1559866a
-      OUT: late-said-windows-${{ matrix.part }}.age
-      PLACE: C:\play
-      PACK_MINUTES: 90
-      COMMAND: python3 moved.py . ${{ matrix.part }}
+      TOOL: age-v1.4.0-linux-${{ matrix.tool }}.tar.gz
+      TOOL_SUM: ${{ matrix.sum }}
+      PACK: serve-linux.age
+      SUM: e5c778cfd38ae90ebb7b91ecbd17dc4c2f547aa174d1d785706f4c94dd030bee
+      OUT: serve-said-linux-${{ matrix.cpu }}.age
+      PLACE: /home/runner/play
+      PACK_MINUTES: 125
+      COMMAND: python3 -I linux_main.py . ${{ matrix.cpu }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
