@@ -18,7 +18,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [4]
+        part: [1, 2, 3, 4]
     runs-on: windows-2025
     timeout-minutes: 75
     environment: trial-plays
@@ -28,13 +28,13 @@ jobs:
       PACK_TO: age1wc6javla8u6jp7t4jfekaya97c5r33238r5xyw6lcyzme7uxl9tsc0dwlv  # public: it closes, and can't open
       TOOL: age-v1.4.0-windows-amd64.zip
       TOOL_SUM: 127128b0b996b289f83515cf623665c720260cbfbb3546fbf5954e5f50b7b45f
-      PACK: plays3-windows.age
-      SUM: 6aa07642571146150619df397df500b963cb5add7c8cf3aadcba3bcf9e6d7c7f
-      OUT: plays3-said-windows-${{ matrix.part }}.age
+      PACK: real3-windows.age
+      SUM: 4438ce9419c93793adc7941d432a6227d3e49622538198fce4892cf63c6dffe6
+      OUT: real3-said-windows-${{ matrix.part }}.age
       PLACE: C:\play
       PACK_MINUTES: 60
       COMMAND: python3 files.py . ${{ matrix.part }}
-    steps: &steps
+    steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -58,36 +58,98 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: gh release upload "$DRAFT" -R "$GITHUB_REPOSITORY" --clobber "$OUT"
   linux:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {system: ubuntu-24.04, cpu: x86_64, tool: age-v1.4.0-linux-amd64.tar.gz, sum: 63d2f666efd5456eff86c956449ecb322f2b6eb6c5a5af4714ebb318650867cd}
+          - {system: ubuntu-24.04-arm, cpu: arm64, tool: age-v1.4.0-linux-arm64.tar.gz, sum: 2d6f8a8c3eb30f365103993601a71fce71e57eeccf6a4c43c42192f899eab436}
+    runs-on: ${{ matrix.system }}
+    timeout-minutes: 250
     environment: trial-plays
     permissions:
       contents: write  # a draft can't be read with less. "The pack" and "Sending" are given the token; checkout gets it by default and doesn't keep it
     env:
       PACK_TO: age1xa4mjt3fy49zpjejg5zqqkfd7z3zd7ls4l2nzspqhwuzj9q2edzq4taavt  # public: it closes, and can't open
-      TOOL: age-v1.4.0-linux-amd64.tar.gz
-      TOOL_SUM: 63d2f666efd5456eff86c956449ecb322f2b6eb6c5a5af4714ebb318650867cd
-      PACK: plays3-linux.age
-      SUM: 95d37f1a06815838b5d81bd6b0199dd5183eab1b395e2d540e2f1aca25d041e1
-      OUT: plays3-said-linux.age
+      TOOL: ${{ matrix.tool }}
+      TOOL_SUM: ${{ matrix.sum }}
+      PACK: real3-linux.age
+      SUM: 1492179c14746613cbc6c7ae95415f5d3105e91ea474307743e6301079efbd08
+      OUT: real3-said-linux-${{ matrix.cpu }}.age
       PLACE: /home/runner/play
-      PACK_MINUTES: 45
-      COMMAND: python3 -I linux_main.py new old
-    steps: *steps
+      PACK_MINUTES: 230
+      COMMAND: python3 -I linux_real.py
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The pack
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download "$DRAFT" -R "$GITHUB_REPOSITORY" -p "$PACK"
+          gh release download v1.4.0 -R FiloSottile/age -p "$TOOL"
+          gh api "repos/$GITHUB_REPOSITORY/readme" -H "Accept: application/vnd.github.raw" > README.now
+      - name: Opening
+        env:
+          PACK_KEY: ${{ secrets.PLAYS_KEY }}
+        run: |
+          env -u PACK_KEY python3 -I trial/pack.py tool "$TOOL" "$TOOL_SUM" tool
+          python3 -I trial/pack.py open "$PACK" "$SUM" "$PLACE"
+          echo "d7e1d07d2809d6621bc6fe202c595fe1c2e65e53a89970425de0dc622ba824a3  README.now" | env -u PACK_KEY sha256sum -c -
+          env -u PACK_KEY cp README.now "$PLACE/README.now"
+      - name: Playing
+        run: python3 -I trial/pack.py play "$PLACE" "$OUT" $COMMAND
+      - name: Sending
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$DRAFT" -R "$GITHUB_REPOSITORY" --clobber "$OUT"
   mac:
-    runs-on: macos-26-intel
-    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {system: macos-26-intel, cpu: x86_64, tool: age-v1.4.0-darwin-amd64.tar.gz, sum: 1e85787809b37cd1917f67029f47f47ee9c9940545beb1f60e08ee5feac3fade}
+          - {system: macos-15, cpu: arm64, tool: age-v1.4.0-darwin-arm64.tar.gz, sum: 4df1e454ac5385da12332df159e74c1c834cd59aac80dc084d0dcac3a9ce4876}
+    runs-on: ${{ matrix.system }}
+    timeout-minutes: 250
     environment: trial-plays
     permissions:
       contents: write  # a draft can't be read with less. "The pack" and "Sending" are given the token; checkout gets it by default and doesn't keep it
     env:
       PACK_TO: age1na0hczkt2xa9xnry4lv5x86enjn34quuzktlgv8uhdflrcmlzqash70n92  # public: it closes, and can't open
-      TOOL: age-v1.4.0-darwin-amd64.tar.gz
-      TOOL_SUM: 1e85787809b37cd1917f67029f47f47ee9c9940545beb1f60e08ee5feac3fade
-      PACK: plays3-mac.age
-      SUM: 064dfaac45fe137d685ae8d05bfd27d369d6bebb7c61cee1183f327de4a51b60
-      OUT: plays3-said-mac.age
+      TOOL: ${{ matrix.tool }}
+      TOOL_SUM: ${{ matrix.sum }}
+      PACK: real3-mac.age
+      SUM: 5135addf0391fa450a5223ea0b7fe8ae177244870f7ba8fc259bb553fd867ccf
+      OUT: real3-said-mac-${{ matrix.cpu }}.age
       PLACE: /Users/runner/play
-      PACK_MINUTES: 45
-      COMMAND: python3 -I macservice.py
-    steps: *steps
+      PACK_MINUTES: 230
+      COMMAND: python3 -I macplay.py
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The pack
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download "$DRAFT" -R "$GITHUB_REPOSITORY" -p "$PACK"
+          gh release download v1.4.0 -R FiloSottile/age -p "$TOOL"
+          gh api "repos/$GITHUB_REPOSITORY/readme" -H "Accept: application/vnd.github.raw" > README.now
+      - name: Opening
+        env:
+          PACK_KEY: ${{ secrets.PLAYS_KEY }}
+        run: |
+          env -u PACK_KEY python3 -I trial/pack.py tool "$TOOL" "$TOOL_SUM" tool
+          python3 -I trial/pack.py open "$PACK" "$SUM" "$PLACE"
+          echo "d7e1d07d2809d6621bc6fe202c595fe1c2e65e53a89970425de0dc622ba824a3  README.now" | env -u PACK_KEY shasum -a 256 -c -
+          env -u PACK_KEY cp README.now "$PLACE/README.now"
+      - name: Playing
+        run: python3 -I trial/pack.py play "$PLACE" "$OUT" $COMMAND
+      - name: Sending
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$DRAFT" -R "$GITHUB_REPOSITORY" --clobber "$OUT"
