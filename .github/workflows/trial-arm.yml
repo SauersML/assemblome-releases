@@ -1,0 +1,61 @@
+# A closed pack from a draft is opened and played on a real ARM machine, and what it said goes back closed.
+# Started only by a push to this branch that changes this file. Nobody without write access can push here, and a pull request starts nothing.
+name: trial-arm
+on:
+  push:
+    branches: [trial-sealed]
+    paths: [.github/workflows/trial-arm.yml]  # what others push here later doesn't start this again
+concurrency: {group: trial-arm, cancel-in-progress: false}  # two runs would write over each other's results
+permissions:
+  contents: read
+defaults:
+  run:
+    shell: bash
+env:
+  DRAFT: trial-sealed
+  AGE: tool/age/age
+  PACK_TO: age1xa4mjt3fy49zpjejg5zqqkfd7z3zd7ls4l2nzspqhwuzj9q2edzq4taavt  # public: it closes, and can't open
+jobs:
+  arm:
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3]
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 355
+    environment: trial-sealed
+    permissions:
+      contents: write  # a draft can't be read with less. "The pack" and "Sending" are given the token; checkout gets it by default and doesn't keep it
+    env:
+      TOOL: age-v1.4.0-linux-arm64.tar.gz
+      TOOL_SUM: 2d6f8a8c3eb30f365103993601a71fce71e57eeccf6a4c43c42192f899eab436
+      PACK: pack-arm-0312.age
+      SUM: 17cb31303db2c218f3e4bdbb00ffb8ad85925c44772ee493726a2d737643fe3b
+      OUT: said-arm-0312-${{ matrix.part }}.age
+      PLACE: /tmp/play
+      PACK_MINUTES: 335
+      MINUTES: 320  # the player ends by itself before the limit
+      COMMAND: python3 -I arm_main.py . ${{ matrix.part }} arm64
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The pack
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download "$DRAFT" -R "$GITHUB_REPOSITORY" -p "$PACK"
+          gh release download v1.4.0 -R FiloSottile/age -p "$TOOL"
+      - name: Opening
+        env:
+          PACK_KEY: ${{ secrets.PACK_KEY }}
+        run: |
+          env -u PACK_KEY python3 -I trial/pack.py tool "$TOOL" "$TOOL_SUM" tool
+          python3 -I trial/pack.py open "$PACK" "$SUM" "$PLACE"
+      - name: Playing
+        run: python3 -I trial/pack.py play "$PLACE" "$OUT" $COMMAND
+      - name: Sending
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$DRAFT" -R "$GITHUB_REPOSITORY" --clobber "$OUT"
