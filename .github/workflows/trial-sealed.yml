@@ -19,7 +19,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [5, 6]
+        part: [1, 2, 3, 4, 5, 6]
     runs-on: windows-2025
     timeout-minutes: 270
     environment: trial-sealed
@@ -29,7 +29,7 @@ jobs:
       TOOL: age-v1.4.0-windows-amd64.zip
       TOOL_SUM: 127128b0b996b289f83515cf623665c720260cbfbb3546fbf5954e5f50b7b45f
       PACK: pack-windows.age
-      SUM: 8ed592d6dd17772fda3ef3dd88b169fea380507fe6cf21af068827eee2a0a79e
+      SUM: 7fe838dda0c4bfaf993ec4bfa26066d64975c6919f03667b37cec42db0844eec
       OUT: said-windows-${{ matrix.part }}.age
       PLACE: C:\play
       PACK_MINUTES: 240
@@ -61,7 +61,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [1]
+        part: [1, 2, 3]
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 355
     environment: trial-sealed
@@ -71,7 +71,7 @@ jobs:
       TOOL: age-v1.4.0-linux-arm64.tar.gz
       TOOL_SUM: 2d6f8a8c3eb30f365103993601a71fce71e57eeccf6a4c43c42192f899eab436
       PACK: pack-arm.age
-      SUM: 21c7a65477331225870affadd9725b3a5b39902f28634880196280a656091606
+      SUM: f0f4892fc505b05bdede990484602c054b189940b618d82ae70aa612f6c9b76e
       OUT: said-arm-${{ matrix.part }}.age
       PLACE: /tmp/play
       PACK_MINUTES: 335
@@ -84,7 +84,8 @@ jobs:
       matrix:
         include:
           - {part: 1, system: macos-26-intel, tool: age-v1.4.0-darwin-amd64.tar.gz, sum: 1e85787809b37cd1917f67029f47f47ee9c9940545beb1f60e08ee5feac3fade}
-          - {part: 4, system: macos-15, tool: age-v1.4.0-darwin-arm64.tar.gz, sum: 4df1e454ac5385da12332df159e74c1c834cd59aac80dc084d0dcac3a9ce4876}
+          - {part: 2, system: macos-26-intel, tool: age-v1.4.0-darwin-amd64.tar.gz, sum: 1e85787809b37cd1917f67029f47f47ee9c9940545beb1f60e08ee5feac3fade}
+          - {part: 3, system: macos-26-intel, tool: age-v1.4.0-darwin-amd64.tar.gz, sum: 1e85787809b37cd1917f67029f47f47ee9c9940545beb1f60e08ee5feac3fade}
     runs-on: ${{ matrix.system }}
     timeout-minutes: 140
     environment: trial-sealed
@@ -94,7 +95,7 @@ jobs:
       TOOL: ${{ matrix.tool }}
       TOOL_SUM: ${{ matrix.sum }}
       PACK: pack-mac.age
-      SUM: 7b3ccbf903d00c94c230ccce0938e7a1cd2e70c6df945a5b60dd89a00a64a0e6
+      SUM: 82da3d65365c678286555224e08e04f804f697d604067325ddf0f03060258558
       OUT: said-mac-${{ matrix.part }}.age
       PLACE: /private/tmp/play
       PACK_MINUTES: 120

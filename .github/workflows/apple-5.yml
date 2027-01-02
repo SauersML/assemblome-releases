@@ -1,0 +1,56 @@
+# Closed packs from a draft are opened and played, each on its own system, and what they said goes back closed.
+# Started only by a push to this branch. Nobody without write access can push here, and a pull request starts nothing.
+name: trial-apple-5
+on:
+  push:
+    branches: [trial-sealed]
+concurrency: {group: trial-apple-5, cancel-in-progress: false}  # two runs would write over each other's results
+permissions:
+  contents: read
+defaults:
+  run:
+    shell: bash
+env:
+  DRAFT: trial-sealed
+  AGE: tool/age/age
+  PACK_TO: age1tcndfnxakd3mqd6n576m8y65kfl6lltlm97hlg3m6sz64vw7s43q328ggz  # public: it closes, and can't open
+jobs:
+  mac:
+    name: mac (5)
+    runs-on: ${{ contains(fromJSON('["2", "4"]'), github.run_attempt) && 'macos-26' || 'macos-15' }}  # both are Apple Macs. Another label only when the job is started again because there was no machine
+    timeout-minutes: 140
+    environment: trial-sealed
+    permissions:
+      contents: write  # a draft can't be read with less. "The pack" and "Sending" are given the token; checkout gets it by default and doesn't keep it
+    env:
+      TOOL: age-v1.4.0-darwin-arm64.tar.gz
+      TOOL_SUM: 4df1e454ac5385da12332df159e74c1c834cd59aac80dc084d0dcac3a9ce4876
+      PACK: pack-mac.age
+      SUM: 82da3d65365c678286555224e08e04f804f697d604067325ddf0f03060258558
+      OUT: said-mac-5.age
+      PLACE: /private/tmp/play
+      PACK_MINUTES: 120
+      COMMAND: python3 -I play.py 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The pack
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download "$DRAFT" -R "$GITHUB_REPOSITORY" -p "$PACK"
+          gh release download v1.4.0 -R FiloSottile/age -p "$TOOL"
+      - name: Opening
+        env:
+          PACK_KEY: ${{ secrets.PACK_KEY }}
+        run: |
+          env -u PACK_KEY python3 -I trial/pack.py tool "$TOOL" "$TOOL_SUM" tool
+          python3 -I trial/pack.py open "$PACK" "$SUM" "$PLACE"
+      - name: Playing
+        run: python3 -I trial/pack.py play "$PLACE" "$OUT" $COMMAND
+      - name: Sending
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$DRAFT" -R "$GITHUB_REPOSITORY" --clobber "$OUT"
