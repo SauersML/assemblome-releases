@@ -29,7 +29,7 @@ jobs:
       TOOL: age-v1.4.0-windows-amd64.zip
       TOOL_SUM: 127128b0b996b289f83515cf623665c720260cbfbb3546fbf5954e5f50b7b45f
       PACK: pack-windows.age
-      SUM: aa90c40cb7315a6c4638879b3bfa1a11ea3f771fe96538df3e9f78b674de2a05
+      SUM: 8ed592d6dd17772fda3ef3dd88b169fea380507fe6cf21af068827eee2a0a79e
       OUT: said-windows-${{ matrix.part }}.age
       PLACE: C:\play
       PACK_MINUTES: 240
@@ -71,7 +71,7 @@ jobs:
       TOOL: age-v1.4.0-linux-arm64.tar.gz
       TOOL_SUM: 2d6f8a8c3eb30f365103993601a71fce71e57eeccf6a4c43c42192f899eab436
       PACK: pack-arm.age
-      SUM: 2aea1cf9ffca3284edb6302b8e4708049b1b493cb5fb0d502363389023031734
+      SUM: 21c7a65477331225870affadd9725b3a5b39902f28634880196280a656091606
       OUT: said-arm-${{ matrix.part }}.age
       PLACE: /tmp/play
       PACK_MINUTES: 335
@@ -94,7 +94,7 @@ jobs:
       TOOL: ${{ matrix.tool }}
       TOOL_SUM: ${{ matrix.sum }}
       PACK: pack-mac.age
-      SUM: ed9dfe4a96b3e35731755e887b0eae868370db00fe95ceaf9f90efe8e4a104da
+      SUM: 7b3ccbf903d00c94c230ccce0938e7a1cd2e70c6df945a5b60dd89a00a64a0e6
       OUT: said-mac-${{ matrix.part }}.age
       PLACE: /private/tmp/play
       PACK_MINUTES: 120
