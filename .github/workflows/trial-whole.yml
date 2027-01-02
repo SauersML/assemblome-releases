@@ -1,10 +1,10 @@
-# Closed packs from a draft are opened and played, on its own system, and what they said goes back closed.
+# Closed packs from a draft are opened and played, and what they said goes back closed.
 # Started only by a push to this branch. Nobody without write access can push here, and a pull request starts nothing.
-name: trial-control-4
+name: trial-whole
 on:
   push:
     branches: [trial-sealed]
-concurrency: {group: trial-control-4, cancel-in-progress: false}  # two runs would write over each other's results
+concurrency: {group: trial-whole, cancel-in-progress: false}  # two runs would write over each other's results
 permissions:
   contents: read
 defaults:
@@ -13,27 +13,30 @@ defaults:
 env:
   DRAFT: trial-sealed
   AGE: tool/age/age
-  PACK_TO: age1na0hczkt2xa9xnry4lv5x86enjn34quuzktlgv8uhdflrcmlzqash70n92  # public: it closes, and can't open
+  PACK_TO: age1wc6javla8u6jp7t4jfekaya97c5r33238r5xyw6lcyzme7uxl9tsc0dwlv  # public: it closes, and can't open
 jobs:
-  mac:
+  windows:
     strategy:
       fail-fast: false
+      max-parallel: 8
       matrix:
-        part: [4]
-    runs-on: macos-15
-    timeout-minutes: 60
+        program: [host, agent]
+        build: [c, r]
+        round: [1, 2]
+    runs-on: windows-2025
+    timeout-minutes: 355
     environment: trial-sealed
     permissions:
       contents: write  # a draft can't be read with less. "The pack" and "Sending" are given the token; checkout gets it by default and doesn't keep it
     env:
-      TOOL: age-v1.4.0-darwin-arm64.tar.gz
-      TOOL_SUM: 4df1e454ac5385da12332df159e74c1c834cd59aac80dc084d0dcac3a9ce4876
-      PACK: pack-control-tls20.age
-      SUM: 31a0cda2d1aa4715a6819bc727f924492419d42443b8845a14c95d57aee57895
-      OUT: said-control-tls20-${{ matrix.part }}.age
-      PLACE: /private/tmp/play
-      PACK_MINUTES: 40
-      COMMAND: python3 -I control.py ${{ matrix.part }}
+      TOOL: age-v1.4.0-windows-amd64.zip
+      TOOL_SUM: 127128b0b996b289f83515cf623665c720260cbfbb3546fbf5954e5f50b7b45f
+      PACK: pack-whole.age
+      SUM: b4d24f50b799a3c1c4288bbe3747e78334883946e13615005d088a8067112d03
+      OUT: said-whole-${{ matrix.program }}-${{ matrix.build }}-${{ matrix.round }}.age
+      PLACE: C:\play
+      PACK_MINUTES: 340
+      COMMAND: python3 whole.py . ${{ matrix.program }} ${{ matrix.build }} ${{ matrix.round }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
