@@ -20,9 +20,7 @@ jobs:
       fail-fast: false
       max-parallel: 8
       matrix:
-        program: [host, agent]
-        build: [c, r]
-        round: [1, 2]
+        part: [1, 2, 3, 4, 5, 6, 7, 8]
     runs-on: windows-2025
     timeout-minutes: 355
     environment: trial-sealed
@@ -31,12 +29,12 @@ jobs:
     env:
       TOOL: age-v1.4.0-windows-amd64.zip
       TOOL_SUM: 127128b0b996b289f83515cf623665c720260cbfbb3546fbf5954e5f50b7b45f
-      PACK: pack-whole.age
-      SUM: b4d24f50b799a3c1c4288bbe3747e78334883946e13615005d088a8067112d03
-      OUT: said-whole-${{ matrix.program }}-${{ matrix.build }}-${{ matrix.round }}.age
+      PACK: pack-more.age
+      SUM: 72c430ab00767bab43617e8dd27105cb6f610096d16087ef18441467b2dacb10
+      OUT: said-more-${{ matrix.part }}.age
       PLACE: C:\play
       PACK_MINUTES: 340
-      COMMAND: python3 whole.py . ${{ matrix.program }} ${{ matrix.build }} ${{ matrix.round }}
+      COMMAND: python3 play.py . ${{ matrix.part }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
