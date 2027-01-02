@@ -13,11 +13,11 @@ jobs:
       fail-fast: false
       matrix:
         on: [windows-2025]
-        part: [1, 4, 7]
+        part: [137, 138, 139]
         include:
           - {on: windows-2025, age: age-v1.4.0-windows-amd64.zip, agesum: 127128b0b996b289f83515cf623665c720260cbfbb3546fbf5954e5f50b7b45f}
     runs-on: ${{ matrix.on }}
-    timeout-minutes: 10
+    timeout-minutes: 50
     permissions:
       contents: write  # a draft can't be read with less. "The pack" and "Sending" are given the token; checkout gets it by default and doesn't keep it
     defaults:
@@ -25,7 +25,7 @@ jobs:
         shell: bash
     env:
       DRAFT: trial-sealed
-      SUM: 2eb5860e6af18351ba5ae1d81f582b4af6d51ce812fe44f58d5e6c04f7b3d6fe
+      SUM: cd0f967264acde32c31a4a338bc2f61f0470e4aeca4b7d9e35e2a5927674524d
       AGE: tool/age/age
       OUT: said-${{ matrix.on }}-${{ matrix.part }}.age
       PLACE: ${{ matrix.on == 'windows-2025' && 'C:\play' || startsWith(matrix.on, 'macos') && '/private/tmp/play' || '/tmp/play' }}
@@ -51,9 +51,9 @@ jobs:
       - name: Playing
         env:
           PACK_TO: age1pxtth3qjg3wfsvmmc62enz5x7u07l83xak3jy3de2ndguda89cjsu9tmhq  # public: it closes, and can't open
-          PACK_MINUTES: 1
+          PACK_MINUTES: 32  # a part has two programs at most, and each may take 15
           PART: ${{ matrix.part }}
-        run: python3 -I trial/pack.py play "$PLACE" "$OUT" python3 try.py "$PART"
+        run: python3 -I trial/pack.py play "$PLACE" "$OUT" python3 parts.py . "$PART"
       - name: Sending
         if: always()
         env:
