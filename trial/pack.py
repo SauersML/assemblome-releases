@@ -82,16 +82,16 @@ def ours(folder):
             if path.lower().startswith(under.lower()): found[int(n)] = path
     elif os.path.isdir("/proc/self"):
         for n in filter(str.isdigit, os.listdir("/proc")):
-            for x in ("exe", "cwd"):
-                try: path = os.readlink("/proc/%s/%s" % (n, x))
-                except OSError: continue        # it has ended, or isn't ours
-                if os.path.join(path, "").startswith(under): found[int(n)] = path
+            try: exe, at = (os.readlink("/proc/%s/%s" % (n, x)) for x in ("exe", "cwd"))
+            except OSError: continue            # it has ended, or isn't ours
+            if any(os.path.join(x, "").startswith(under) for x in (exe, at)): found[int(n)] = "%s in %s" % (exe, at)
     else:
-        r = subprocess.run(["/usr/sbin/lsof", "-w", "-n", "-P", "-a", "-u", str(os.geteuid()), "-d", "cwd,txt", "-Fpn"], stdin=subprocess.DEVNULL, capture_output=True, timeout=120); n = 0
+        r = subprocess.run(["/usr/sbin/lsof", "-w", "-n", "-P", "-a", "-u", str(os.geteuid()), "-d", "cwd,txt", "-Fpcn"], stdin=subprocess.DEVNULL, capture_output=True, timeout=120); n, name = 0, ""
         if not r.stdout: raise OSError("nobody says which processes there are")
         for line in r.stdout.decode("utf-8", "replace").splitlines():
             if line[:1] == "p": n = int(line[1:])
-            elif line[:1] == "n" and os.path.join(line[1:], "").startswith(under): found[n] = line[1:]
+            elif line[:1] == "c": name = line[1:]
+            elif line[:1] == "n" and os.path.join(line[1:], "").startswith(under): found[n] = "%s: %s" % (name, line[1:])
     found.pop(me, None); return found
 def sweep(folder, note):
     """Ends what has left COMMAND's group or job. One that is ended may have started another one just before, so it looks again"""
