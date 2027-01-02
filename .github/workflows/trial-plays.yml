@@ -18,7 +18,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [1, 2, 3, 4]
+        part: [4]
     runs-on: windows-2025
     timeout-minutes: 75
     environment: trial-plays
@@ -28,9 +28,9 @@ jobs:
       PACK_TO: age1wc6javla8u6jp7t4jfekaya97c5r33238r5xyw6lcyzme7uxl9tsc0dwlv  # public: it closes, and can't open
       TOOL: age-v1.4.0-windows-amd64.zip
       TOOL_SUM: 127128b0b996b289f83515cf623665c720260cbfbb3546fbf5954e5f50b7b45f
-      PACK: plays2-windows.age
-      SUM: 85708eb56e96cbb4028a390f99ae73271c713b194a2d03777596a0c04a136374
-      OUT: plays2-said-windows-${{ matrix.part }}.age
+      PACK: plays3-windows.age
+      SUM: 6aa07642571146150619df397df500b963cb5add7c8cf3aadcba3bcf9e6d7c7f
+      OUT: plays3-said-windows-${{ matrix.part }}.age
       PLACE: C:\play
       PACK_MINUTES: 60
       COMMAND: python3 files.py . ${{ matrix.part }}
@@ -67,10 +67,27 @@ jobs:
       PACK_TO: age1xa4mjt3fy49zpjejg5zqqkfd7z3zd7ls4l2nzspqhwuzj9q2edzq4taavt  # public: it closes, and can't open
       TOOL: age-v1.4.0-linux-amd64.tar.gz
       TOOL_SUM: 63d2f666efd5456eff86c956449ecb322f2b6eb6c5a5af4714ebb318650867cd
-      PACK: plays2-linux.age
-      SUM: 13a33d662e9746dc94b838a419bc16c9ad39242d59d3d872fd75f62ffb010717
-      OUT: plays2-said-linux.age
+      PACK: plays3-linux.age
+      SUM: 95d37f1a06815838b5d81bd6b0199dd5183eab1b395e2d540e2f1aca25d041e1
+      OUT: plays3-said-linux.age
       PLACE: /home/runner/play
       PACK_MINUTES: 45
       COMMAND: python3 -I linux_main.py new old
+    steps: *steps
+  mac:
+    runs-on: macos-26-intel
+    timeout-minutes: 60
+    environment: trial-plays
+    permissions:
+      contents: write  # a draft can't be read with less. "The pack" and "Sending" are given the token; checkout gets it by default and doesn't keep it
+    env:
+      PACK_TO: age1na0hczkt2xa9xnry4lv5x86enjn34quuzktlgv8uhdflrcmlzqash70n92  # public: it closes, and can't open
+      TOOL: age-v1.4.0-darwin-amd64.tar.gz
+      TOOL_SUM: 1e85787809b37cd1917f67029f47f47ee9c9940545beb1f60e08ee5feac3fade
+      PACK: plays3-mac.age
+      SUM: 064dfaac45fe137d685ae8d05bfd27d369d6bebb7c61cee1183f327de4a51b60
+      OUT: plays3-said-mac.age
+      PLACE: /Users/runner/play
+      PACK_MINUTES: 45
+      COMMAND: python3 -I macservice.py
     steps: *steps
