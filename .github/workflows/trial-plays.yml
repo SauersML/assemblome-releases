@@ -28,9 +28,9 @@ jobs:
       PACK_TO: age1wc6javla8u6jp7t4jfekaya97c5r33238r5xyw6lcyzme7uxl9tsc0dwlv  # public: it closes, and can't open
       TOOL: age-v1.4.0-windows-amd64.zip
       TOOL_SUM: 127128b0b996b289f83515cf623665c720260cbfbb3546fbf5954e5f50b7b45f
-      PACK: plays-windows.age
-      SUM: a16e030196ff25a50f8c0a8bc1ec46b319add11aaf3d2a42b6074650a00ebb10
-      OUT: plays-said-windows-${{ matrix.part }}.age
+      PACK: plays2-windows.age
+      SUM: 85708eb56e96cbb4028a390f99ae73271c713b194a2d03777596a0c04a136374
+      OUT: plays2-said-windows-${{ matrix.part }}.age
       PLACE: C:\play
       PACK_MINUTES: 60
       COMMAND: python3 files.py . ${{ matrix.part }}
@@ -67,10 +67,10 @@ jobs:
       PACK_TO: age1xa4mjt3fy49zpjejg5zqqkfd7z3zd7ls4l2nzspqhwuzj9q2edzq4taavt  # public: it closes, and can't open
       TOOL: age-v1.4.0-linux-amd64.tar.gz
       TOOL_SUM: 63d2f666efd5456eff86c956449ecb322f2b6eb6c5a5af4714ebb318650867cd
-      PACK: plays-linux.age
-      SUM: d6c9597f8611baac0e85b0d72af283277e8d7bf60038163281087a2502504ea5
-      OUT: plays-said-linux.age
-      PLACE: /tmp/play
+      PACK: plays2-linux.age
+      SUM: 13a33d662e9746dc94b838a419bc16c9ad39242d59d3d872fd75f62ffb010717
+      OUT: plays2-said-linux.age
+      PLACE: /home/runner/play
       PACK_MINUTES: 45
       COMMAND: python3 -I linux_main.py new old
     steps: *steps
