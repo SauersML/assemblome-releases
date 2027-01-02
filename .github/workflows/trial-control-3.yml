@@ -1,10 +1,10 @@
 # Closed packs from a draft are opened and played, on its own system, and what they said goes back closed.
 # Started only by a push to this branch. Nobody without write access can push here, and a pull request starts nothing.
-name: trial-control-2
+name: trial-control-3
 on:
   push:
     branches: [trial-sealed]
-concurrency: {group: trial-control-2, cancel-in-progress: false}  # two runs would write over each other's results
+concurrency: {group: trial-control-3, cancel-in-progress: false}  # two runs would write over each other's results
 permissions:
   contents: read
 defaults:
@@ -13,23 +13,27 @@ defaults:
 env:
   DRAFT: trial-sealed
   AGE: tool/age/age
-  PACK_TO: age1tcndfnxakd3mqd6n576m8y65kfl6lltlm97hlg3m6sz64vw7s43q328ggz  # public: it closes, and can't open
+  PACK_TO: age1na0hczkt2xa9xnry4lv5x86enjn34quuzktlgv8uhdflrcmlzqash70n92  # public: it closes, and can't open
 jobs:
-  windows:
-    runs-on: windows-2025
-    timeout-minutes: 40
+  mac:
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [4, 5]
+    runs-on: macos-15
+    timeout-minutes: 60
     environment: trial-sealed
     permissions:
       contents: write  # a draft can't be read with less. "The pack" and "Sending" are given the token; checkout gets it by default and doesn't keep it
     env:
-      TOOL: age-v1.4.0-windows-amd64.zip
-      TOOL_SUM: 127128b0b996b289f83515cf623665c720260cbfbb3546fbf5954e5f50b7b45f
-      PACK: pack-control-early.age
-      SUM: e59de08ee5eac4415936acc74bf06c0b90427d8027cb2c2471bf43385b8f5723
-      OUT: said-control-early.age
-      PLACE: C:\play
-      PACK_MINUTES: 25
-      COMMAND: python3 control_early.py .
+      TOOL: age-v1.4.0-darwin-arm64.tar.gz
+      TOOL_SUM: 4df1e454ac5385da12332df159e74c1c834cd59aac80dc084d0dcac3a9ce4876
+      PACK: pack-control-tls.age
+      SUM: 1ad5fc45dd2fe406fdb5ff37bb8cf3185358017caa00b6fc362674b75be225af
+      OUT: said-control-tls-${{ matrix.part }}.age
+      PLACE: /private/tmp/play
+      PACK_MINUTES: 40
+      COMMAND: python3 -I control.py ${{ matrix.part }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
