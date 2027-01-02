@@ -1,10 +1,10 @@
 # Closed packs from a draft are opened and played, each on its own system, and what they said goes back closed.
 # Started only by a push to this branch. Nobody without write access can push here, and a pull request starts nothing.
-name: trial-apple-round
+name: trial-stories
 on:
   push:
     branches: [trial-sealed]
-concurrency: {group: trial-apple-round, cancel-in-progress: false}  # two runs would write over each other's results
+concurrency: {group: trial-stories, cancel-in-progress: false}  # two runs would write over each other's results
 permissions:
   contents: read
 defaults:
@@ -16,12 +16,8 @@ env:
   PACK_TO: age1na0hczkt2xa9xnry4lv5x86enjn34quuzktlgv8uhdflrcmlzqash70n92  # public: it closes, and can't open
 jobs:
   mac:
-    strategy:
-      fail-fast: false
-      matrix:
-        part: [4, 5]
     runs-on: macos-15
-    timeout-minutes: 140
+    timeout-minutes: 65
     environment: trial-sealed
     permissions:
       contents: write  # a draft can't be read with less. "The pack" and "Sending" are given the token; checkout gets it by default and doesn't keep it
@@ -30,10 +26,10 @@ jobs:
       TOOL_SUM: 4df1e454ac5385da12332df159e74c1c834cd59aac80dc084d0dcac3a9ce4876
       PACK: rc312-mac2.age
       SUM: 901f3fe17a55e82b3751091f36daf6910353d4244db663e336df66b1c53d542b
-      OUT: said-round-${{ matrix.part }}.age
+      OUT: said-stories.age
       PLACE: /private/tmp/play
-      PACK_MINUTES: 120
-      COMMAND: python3 -I play.py ${{ matrix.part }}
+      PACK_MINUTES: 50
+      COMMAND: python3 -I three.py
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
