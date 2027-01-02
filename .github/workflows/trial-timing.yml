@@ -1,0 +1,32 @@
+# Times the published program on two Macs. No secrets, no pack: whoever can read this can run the same.
+# Started only by a push to this branch. Nobody without write access can push here, and a pull request starts nothing.
+name: trial-timing
+on:
+  push:
+    branches: [trial-timing]
+permissions:
+  contents: read
+defaults:
+  run:
+    shell: bash
+jobs:
+  mac:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: macos-15, file: assemblome-macos-arm64, sum: f6fcd570d9132600a3936de2ca7dfc26d98fd54a7e1ef226d2c2929d40114f4f}
+          - {os: macos-26-intel, file: assemblome-macos-x86_64, sum: 92cb930b88159f3855177f34426e43148c103acbdf9b1bd5d94af58f073d05fc}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The program
+        run: |
+          curl -fsSL --retry 3 -o program "https://github.com/SauersML/assemblome-releases/releases/download/v0.3.11/${{ matrix.file }}"
+          echo "${{ matrix.sum }}  program" | shasum -a 256 -c
+          chmod 755 program
+      - name: Timing
+        run: python3 -I trial/time_mac.py program
