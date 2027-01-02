@@ -4,7 +4,7 @@ name: trial-plays
 on:
   push:
     branches: [trial-plays]
-concurrency: {group: trial-past, cancel-in-progress: false}  # of its own, so that it waits for no other run here. Its pack and results have names of their own
+concurrency: {group: trial-moved, cancel-in-progress: false}  # of its own, so that it waits for no other run here. Its pack and results have names of their own
 permissions:
   contents: read
 defaults:
@@ -18,9 +18,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [1, 2]
+        part: [1]
     runs-on: windows-2025
-    timeout-minutes: 200
+    timeout-minutes: 110
     environment: trial-plays
     permissions:
       contents: write  # a draft can't be read with less. "The pack" and "Sending" are given the token; checkout gets it by default and doesn't keep it
@@ -28,12 +28,12 @@ jobs:
       PACK_TO: age1wc6javla8u6jp7t4jfekaya97c5r33238r5xyw6lcyzme7uxl9tsc0dwlv  # public: it closes, and can't open
       TOOL: age-v1.4.0-windows-amd64.zip
       TOOL_SUM: 127128b0b996b289f83515cf623665c720260cbfbb3546fbf5954e5f50b7b45f
-      PACK: past-windows.age
-      SUM: 17772280ddf12474bc413f5e69ce09de8ba1dc81a017887a647d20d38ffd30d8
-      OUT: past-said-windows-${{ matrix.part }}.age
+      PACK: moved-windows.age
+      SUM: 69ef735820eb3b6682de4e9b2f58879811f1e040bd306255a0418abd78ee5587
+      OUT: moved-said-windows-${{ matrix.part }}.age
       PLACE: C:\play
-      PACK_MINUTES: 180
-      COMMAND: python3 past.py . ${{ matrix.part }}
+      PACK_MINUTES: 90
+      COMMAND: python3 moved.py . ${{ matrix.part }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
