@@ -3,7 +3,9 @@
   open IN SHA256 FOLDER        checks IN, opens it into the new FOLDER. The key comes from PACK_KEY, over age's stdin
   play FOLDER OUT COMMAND...   runs COMMAND in FOLDER; needs no key. OUT is closed for the public key PACK_TO
 AGE names the program. PACK_MINUTES is the limit for COMMAND.
-COMMAND is given no variable that begins with GITHUB_ or ACTIONS_: they lead to public pages and into the next step.
+COMMAND is given no variable that begins with GITHUB_ or ACTIONS_: they lead to public pages and into the next step. Nor
+RUNNER_TRACKING_ID: by that GitHub finds what is still there at the end of a job, and it names it in the public log.
+So what is left is ended here, when it lies or stands in FOLDER, and named in said/end.txt.
 What COMMAND prints goes to said/printed.txt. Shown are only its lines such as "COUNT 12 green 0 red 0 missing"."""
 import hashlib, io, os, re, shutil, signal, subprocess, sys, tarfile, time, traceback
 LINE = re.compile(rb"COUNT (\d+) green (\d+) red (\d+) missing\r?")
@@ -69,7 +71,43 @@ def tasks():
     """Every process on Windows by number and name"""
     if os.name != "nt": return set()
     return set(re.findall(r'(?m)^"([^"]+)","(\d+)"', subprocess.run(["tasklist", "/FO", "CSV", "/NH"], capture_output=True).stdout.decode("utf-8", "replace")))
-def end(p, job, note):
+def ours(folder):
+    """-> number and name of each process whose program lies in FOLDER, on Linux and macOS also of each that stands in it"""
+    under, found, me = os.path.join(os.path.realpath(folder), ""), {}, os.getpid()
+    if os.name == "nt":
+        r = subprocess.run(["powershell", "-NoProfile", "-Command", "[Console]::OutputEncoding=[Text.Encoding]::UTF8; Get-CimInstance Win32_Process | ForEach-Object { '{0}|{1}' -f $_.ProcessId, $_.ExecutablePath }"], stdin=subprocess.DEVNULL, capture_output=True, timeout=120)
+        if r.returncode: raise OSError("nobody says which processes there are")
+        for line in r.stdout.decode("utf-8", "replace").splitlines():
+            n, _, path = line.partition("|")
+            if path.lower().startswith(under.lower()): found[int(n)] = path
+    elif os.path.isdir("/proc/self"):
+        for n in filter(str.isdigit, os.listdir("/proc")):
+            for x in ("exe", "cwd"):
+                try: path = os.readlink("/proc/%s/%s" % (n, x))
+                except OSError: continue        # it has ended, or isn't ours
+                if os.path.join(path, "").startswith(under): found[int(n)] = path
+    else:
+        r = subprocess.run(["/usr/sbin/lsof", "-w", "-n", "-P", "-a", "-u", str(os.geteuid()), "-d", "cwd,txt", "-Fpn"], stdin=subprocess.DEVNULL, capture_output=True, timeout=120); n = 0
+        if not r.stdout: raise OSError("nobody says which processes there are")
+        for line in r.stdout.decode("utf-8", "replace").splitlines():
+            if line[:1] == "p": n = int(line[1:])
+            elif line[:1] == "n" and os.path.join(line[1:], "").startswith(under): found[n] = line[1:]
+    found.pop(me, None); return found
+def sweep(folder, note):
+    """Ends what has left COMMAND's group or job. One that is ended may have started another one just before, so it looks again"""
+    till = time.time() + 20
+    try:
+        while True:
+            left = ours(folder)
+            for n, path in sorted(left.items()):
+                note.write("left behind: %d %s\n" % (n, path))
+                try: os.kill(n, signal.SIGTERM if os.name == "nt" else signal.SIGKILL)   # on Windows that ends it at once
+                except OSError as e: note.write("  it can't be ended: %s\n" % e)
+            if not left or time.time() > till: break
+            time.sleep(0.5)
+        note.write("still there in the end: %d\n" % len(left))
+    except (OSError, subprocess.SubprocessError) as e: note.write("what is left can't be looked at: %s\n" % e)
+def end(p, job, note, folder):
     """COMMAND and what it left behind"""
     if job:
         try: note.write(job.ends() + "\n")
@@ -77,9 +115,10 @@ def end(p, job, note):
     else:
         try: os.killpg(p.pid, signal.SIGKILL)
         except OSError: pass
+    sweep(folder, note)
 def play(folder, out, command):
     said = os.path.join(folder, "said"); os.makedirs(said, exist_ok=True); note = open(os.path.join(said, "end.txt"), "w", encoding="utf-8"); good, p, job = False, None, None
-    bare = {k: v for k, v in os.environ.items() if not k.upper().startswith(("GITHUB_", "ACTIONS_"))}
+    bare = {k: v for k, v in os.environ.items() if not k.upper().startswith(("GITHUB_", "ACTIONS_")) and k.upper() != "RUNNER_TRACKING_ID"}
     try:
         with open(os.path.join(said, "sums.txt"), "w", encoding="utf-8") as f:
             for top, dirs, names in os.walk(folder):
@@ -91,7 +130,8 @@ def play(folder, out, command):
             if job: job.takes(p)
             try: code = p.wait(float(os.environ["PACK_MINUTES"]) * 60)
             except subprocess.TimeoutExpired: code = "the time limit"
-            end(p, job, note); p.wait()
+            if job: note.write("".join("there when COMMAND had ended: %s %s\n" % x for x in sorted(tasks() - before)))
+            end(p, job, note, folder); p.wait()
         note.write("COMMAND ended with %s\n" % code)
         if job: note.write("".join("new since before COMMAND: %s %s\n" % x for x in sorted(tasks() - before)))
         with open(os.path.join(said, "printed.txt"), "rb") as f: lines = [m for m in map(LINE.fullmatch, f.read().split(b"\n")) if m]
@@ -99,7 +139,7 @@ def play(folder, out, command):
         good = code == 0 and bool(lines) and all(int(m[1]) and not int(m[2]) and not int(m[3]) for m in lines)
     except (Exception, KeyboardInterrupt):
         good = False; traceback.print_exc(file=note)
-        if p: end(p, job, note)
+        if p: end(p, job, note, folder)
     note.close(); close(said, out); print("GREEN" if good else "RED"); return 0 if good else 1
 if __name__ == "__main__":
     a = sys.argv[1:]
